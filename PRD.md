@@ -111,7 +111,7 @@ Hasil 300 balapan simulasi untuk tiap cara main:
 Derap kaki mengikuti langkah kuda, napas saat lelah, angin, dan sorak saat finis. Semuanya dibuat dengan kode (Web Audio), jadi tidak ada file rekaman dan tidak ada lisensi tambahan. Derap dua kuda lawan terdekat terdengar dari arahnya. Angin mereda saat berlindung di belakang kuda lain. Suara bisa dimatikan di Pengaturan dan berhenti saat balapan dijeda.
 
 ### 4.8 Kualitas grafis
-Tiga pilihan: **Hemat**, **Seimbang**, **Tinggi**. Yang berubah adalah kerincian kuda jauh, bayangan, jumlah rumput, dan ketajaman gambar. Saat memuat, game mengukur lamanya menggambar enam kuda, lalu memilih Seimbang atau Hemat. Bila balapan terus tersendat, grafis turun sendiri ke Hemat. Tinggi hanya dipakai bila dipilih pemain. Setelah pemain memilih sendiri di Pengaturan, game tidak mengubahnya lagi. Pilihan ini tidak tersimpan setelah halaman ditutup, karena platform tidak mengizinkan penyimpanan di dalam game.
+Tiga pilihan: **Hemat**, **Seimbang**, **Tinggi**. Yang berubah adalah kerincian kuda jauh, bayangan, jumlah rumput, dan ketajaman gambar. Saat memuat, game mengukur lamanya menggambar enam kuda, lalu memilih Seimbang atau Hemat. Bila balapan terus tersendat, grafis turun sendiri ke Hemat. Tinggi hanya dipakai bila dipilih pemain. Setelah pemain memilih sendiri di Pengaturan, game tidak mengubahnya lagi. Jumlah titik gambar juga dibatasi, paling banyak 1,35 juta di Seimbang, supaya monitor beresolusi tinggi tetap lancar. Pilihan ini tidak tersimpan setelah halaman ditutup, karena platform tidak mengizinkan penyimpanan di dalam game.
 
 ## 5. Di luar MVP
 
@@ -215,7 +215,7 @@ sumber-game/pacuan-kuda/
 | Seluruh file game | Maksimal 15 MB |
 | Satu file model kuda, semua tingkat kerincian | Maksimal 4 MB |
 | Segitiga per kuda | Dekat 16 ribu, sedang 6 ribu, jauh 3,6 ribu. Di bawah 3 ribu bentuknya rusak |
-| Ukuran layar | Dari 320 x 180 sampai layar penuh, mendatar dan tegak |
+| Ukuran layar | Dari 320 x 180 sampai monitor 4K dan ultrawide, mendatar dan tegak, tanpa jalur kosong |
 | Target sentuh | Minimal 44 x 44px |
 | Kontras teks | Minimal 4,5:1 |
 | Gerak dikurangi | Getaran kamera dan perubahan sudut pandang dimatikan |
@@ -227,6 +227,7 @@ Hasil ukur tahap 8 dan 9, 27 Desember 2026, di laptop pengembangan:
 | Laptop, Seimbang, enam kuda | 92 sampai 106 gambar per detik |
 | Tiruan HP, prosesor diperlambat 6 kali, Hemat | 26 sampai 30 gambar per detik saat laptop sedang sibuk. Tepat di batas, jadi perlu diukur di HP sungguhan |
 | Satu balapan penuh di Chrome 159, Edge 159, dan Firefox 162 | Berhasil, 97 sampai 132 gambar per detik di laptop |
+| Seimbang di 1920 x 1080 dan 2560 x 1440 | 60 sampai 63 gambar per detik, sebelumnya 48 dan 30 |
 | Seluruh file game | 2,71 MB, model kuda 1,6 MB |
 | Kontras teks terendah | 5,0:1 |
 | Target sentuh di 320 x 180 | Semua minimal 44 x 44px |
@@ -251,4 +252,4 @@ Bila browser tidak mendukung WebGL 2 atau model gagal diunduh, tampil pesan jela
 | Surai kuda kaku dan ototnya sederhana | Dipoles lewat cahaya, warna bulu, dan perlengkapan. Kuda pacu memang sering bersurai kepang pendek |
 | Joki tampak menempel, bukan menunggang | Pinggul dan lutut joki digerakkan mengikuti punggung kuda |
 | Model dihapus dari situs pembuatnya | Versi olahan disimpan di repositori, disertai catatan lisensi dan tanggal pengambilan |
-| Area game kecil di HP yang dipegang tegak | Tampilan tetap terbaca di 320 x 180, dan pemain disarankan memakai layar penuh dengan HP dimiringkan |
+| Area game kecil di HP yang dipegang tegak | Lapakgame membuka game layar penuh dan mendatar. Tampilan tetap terbaca di 320 x 180 |

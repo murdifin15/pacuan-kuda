@@ -6,6 +6,8 @@ type Setelan = {
   nama: string;
   /** Batas ketajaman. Layar HP sering 3 kali lebih rapat daripada yang diperlukan. */
   ketajaman: number;
+  /** Titik gambar terbanyak. Tanpa batas, monitor 4K harus menggambar 8 juta titik dan tersendat. */
+  titik: number;
   bayangan: number; // 0 berarti tanpa bayangan
   /** Jarak dari kamera, dalam meter, untuk memakai bentuk "dekat" dan "sedang". */
   jarak: [number, number];
@@ -13,10 +15,16 @@ type Setelan = {
 };
 
 export const KUALITAS: Record<Kualitas, Setelan> = {
-  hemat: { nama: "Hemat", ketajaman: 1, bayangan: 0, jarak: [5, 12], rumput: 900 },
-  seimbang: { nama: "Seimbang", ketajaman: 1.5, bayangan: 1024, jarak: [9, 25], rumput: 2800 },
-  tinggi: { nama: "Tinggi", ketajaman: 2, bayangan: 2048, jarak: [18, 45], rumput: 6000 },
+  hemat: { nama: "Hemat", ketajaman: 1, titik: 1_000_000, bayangan: 0, jarak: [5, 12], rumput: 900 },
+  seimbang: { nama: "Seimbang", ketajaman: 1.5, titik: 1_350_000, bayangan: 1024, jarak: [9, 25], rumput: 2800 },
+  tinggi: { nama: "Tinggi", ketajaman: 2, titik: 4_500_000, bayangan: 2048, jarak: [18, 45], rumput: 6000 },
 };
+
+/** Jumlah titik gambar per piksel layar. Di bawah 1, gambarnya diperbesar oleh browser. */
+export function ketajamanUntuk(lebar: number, tinggi: number, layar: number, kualitas: Kualitas): number {
+  const { ketajaman, titik } = KUALITAS[kualitas];
+  return Math.min(layar, ketajaman, Math.sqrt(titik / Math.max(1, lebar * tinggi)));
+}
 
 /** Di atas ini satu gambar terlalu lama untuk 60 gambar per detik. */
 const TERLALU_BERAT = 15; // milidetik

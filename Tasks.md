@@ -105,6 +105,15 @@ Commit dan push hanya bila diminta, karena push ke `main` langsung menayangkan w
 
 **Selesai bila:** pengguna sudah memainkannya di laptop dan HP, dan memutuskan untuk merilis atau belum.
 
+## 10. Mengisi semua bentuk layar
+- [x] Beri jarak samping di HP panjang, supaya tombol tidak tertutup kamera
+- [x] Perbesar tulisan dan tombol di monitor besar
+- [x] Batasi titik gambar supaya monitor beresolusi tinggi tetap lancar
+- [x] Uji bersama halaman Lapakgame di sepuluh ukuran layar
+- [ ] Coba di HP sungguhan
+
+**Selesai bila:** saat layar penuh, game sebesar layar di HP, tablet, laptop, dan monitor, tanpa tombol yang bertabrakan.
+
 ## Setelah MVP
 - [ ] Uji Safari di perangkat Apple
 - [ ] Pilihan kuda dan warna seragam

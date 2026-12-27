@@ -12,6 +12,46 @@
   --pinus: #1b322e;
   --pinus-muda: #40605a;
   --kuning: #ffc629;
+  --aman-atas: env(safe-area-inset-top, 0px);
+  --aman-bawah: env(safe-area-inset-bottom, 0px);
+  --aman-kiri: env(safe-area-inset-left, 0px);
+  --aman-kanan: env(safe-area-inset-right, 0px);
+}
+
+/* HP panjang punya kamera di sisi layar. Bila Lapakgame memutar game, env() masih menunjuk
+   sisi HP yang lama, jadi jaraknya ditetapkan sendiri. Pemandangannya tetap sampai ke tepi. */
+@media (min-aspect-ratio: 19/10) and (max-height: 500px) and (any-pointer: coarse) {
+  :root {
+    --aman-atas: 0px;
+    --aman-bawah: min(20px, env(safe-area-inset-bottom, 0px));
+    --aman-kiri: 60px;
+    --aman-kanan: 60px;
+  }
+}
+
+/* Monitor besar dilihat dari lebih jauh, jadi tulisan dan tombolnya ikut membesar.
+   Sisi kanan menyisakan 60px untuk tombol keluar layar penuh milik Lapakgame. */
+@media (min-height: 950px) and (min-aspect-ratio: 1/1) {
+  #layar,
+  .kertas {
+    --aman-kanan: 48px;
+    zoom: 1.25;
+  }
+}
+
+@media (min-height: 1250px) and (min-aspect-ratio: 1/1) {
+  #layar,
+  .kertas {
+    --aman-kanan: 38px;
+    zoom: 1.6;
+  }
+}
+
+@media (min-height: 1800px) and (min-aspect-ratio: 1/1) {
+  #layar,
+  .kertas {
+    zoom: 2.4;
+  }
 }
 
 * {
@@ -45,8 +85,8 @@ body {
 #layar {
   position: fixed;
   inset: 0;
-  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
-    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  padding: max(12px, var(--aman-atas)) max(12px, var(--aman-kanan))
+    max(12px, var(--aman-bawah)) max(12px, var(--aman-kiri));
 }
 
 .tombol-utama {
@@ -80,8 +120,8 @@ body {
 
 .waktu {
   position: fixed;
-  top: max(17px, env(safe-area-inset-top));
-  right: calc(max(24px, env(safe-area-inset-right)) + 56px);
+  top: max(17px, var(--aman-atas));
+  right: calc(max(24px, var(--aman-kanan)) + 56px);
   margin: 0;
   font-size: 1.75rem;
   font-weight: 700;
@@ -100,8 +140,8 @@ body {
 }
 
 .urutan {
-  left: max(24px, env(safe-area-inset-left));
-  bottom: calc(max(24px, env(safe-area-inset-bottom)) + 72px);
+  left: max(24px, var(--aman-kiri));
+  bottom: calc(max(24px, var(--aman-bawah)) + 72px);
   padding: 0 10px;
   font-size: 1.75rem;
   font-weight: 700;
@@ -110,8 +150,8 @@ body {
 }
 
 .lindung {
-  right: max(24px, env(safe-area-inset-right));
-  bottom: calc(max(24px, env(safe-area-inset-bottom)) + 116px);
+  right: max(24px, var(--aman-kanan));
+  bottom: calc(max(24px, var(--aman-bawah)) + 116px);
   padding: 2px 8px;
   font-size: 0.875rem;
   font-weight: 500;
@@ -124,7 +164,7 @@ body {
 
 @media not (any-pointer: coarse) {
   .urutan {
-    bottom: max(24px, env(safe-area-inset-bottom));
+    bottom: max(24px, var(--aman-bawah));
   }
 }
 
@@ -137,12 +177,12 @@ body {
 
 .bidang-geser {
   left: 0;
-  padding: 32px 24px max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  padding: 32px 24px max(24px, var(--aman-bawah)) max(24px, var(--aman-kiri));
 }
 
 .bidang-pacu {
   right: 0;
-  padding: 32px max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) 32px;
+  padding: 32px max(24px, var(--aman-kanan)) max(24px, var(--aman-bawah)) 32px;
 }
 
 .geser {
@@ -233,9 +273,9 @@ body {
 .pagar-jarak {
   --tepi: 14px;
   position: fixed;
-  top: max(22px, env(safe-area-inset-top));
-  left: calc(max(24px, env(safe-area-inset-left)) + var(--tepi));
-  right: calc(max(24px, env(safe-area-inset-right)) + 228px);
+  top: max(22px, var(--aman-atas));
+  left: calc(max(24px, var(--aman-kiri)) + var(--tepi));
+  right: calc(max(24px, var(--aman-kanan)) + 228px);
   height: 4px;
   border-radius: 2px;
   background: #fff;
@@ -303,8 +343,8 @@ body {
 
 .tombol-jeda {
   position: fixed;
-  top: max(12px, env(safe-area-inset-top));
-  right: max(24px, env(safe-area-inset-right));
+  top: max(12px, var(--aman-atas));
+  right: max(24px, var(--aman-kanan));
   display: grid;
   place-items: center;
   width: 44px;
@@ -324,8 +364,8 @@ body {
 
 .petunjuk {
   position: fixed;
-  left: max(24px, env(safe-area-inset-left));
-  bottom: calc(max(24px, env(safe-area-inset-bottom)) + 124px);
+  left: max(24px, var(--aman-kiri));
+  bottom: calc(max(24px, var(--aman-bawah)) + 124px);
   max-width: min(21rem, calc(100vw - 48px));
   margin: 0;
   padding: 8px 12px;
@@ -340,7 +380,7 @@ body {
 @media not (any-pointer: coarse) {
   .petunjuk {
     max-width: min(21rem, calc(100vw - 172px));
-    bottom: calc(max(24px, env(safe-area-inset-bottom)) + 52px);
+    bottom: calc(max(24px, var(--aman-bawah)) + 52px);
   }
 }
 
@@ -361,8 +401,8 @@ h2 {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom))
-    max(48px, env(safe-area-inset-left));
+  padding: max(24px, var(--aman-atas)) max(24px, var(--aman-kanan)) max(24px, var(--aman-bawah))
+    max(48px, var(--aman-kiri));
   /* Kabut yang menebal di sisi tulisan, bagian dari pemandangan dan bukan kotak. */
   background: linear-gradient(90deg, rgb(220 229 227 / 0.94) 22%, rgb(220 229 227 / 0) 62%);
 }
@@ -517,7 +557,7 @@ legend {
 /* ---- Jeda dan hasil ---- */
 .panel {
   position: fixed;
-  left: max(24px, env(safe-area-inset-left));
+  left: max(24px, var(--aman-kiri));
   max-width: calc(100vw - 48px);
   padding: 24px;
   border-radius: 8px;
@@ -532,7 +572,7 @@ legend {
 }
 
 .panel-jeda {
-  bottom: max(24px, env(safe-area-inset-bottom));
+  bottom: max(24px, var(--aman-bawah));
 }
 
 .panel-jeda h2 {
@@ -613,7 +653,7 @@ legend {
 @media (max-aspect-ratio: 1/1) {
   .layar-awal {
     justify-content: flex-end;
-    padding-left: max(24px, env(safe-area-inset-left));
+    padding-left: max(24px, var(--aman-kiri));
     background: linear-gradient(0deg, rgb(220 229 227 / 0.96) 40%, rgb(220 229 227 / 0) 66%);
   }
 
@@ -624,23 +664,23 @@ legend {
 
   .panel-hasil {
     top: auto;
-    bottom: max(24px, env(safe-area-inset-bottom));
+    bottom: max(24px, var(--aman-bawah));
     max-height: 62dvh;
     translate: none;
   }
 
   .pagar-jarak {
-    right: calc(max(24px, env(safe-area-inset-right)) + var(--tepi));
+    right: calc(max(24px, var(--aman-kanan)) + var(--tepi));
   }
 
   .waktu {
-    top: calc(max(22px, env(safe-area-inset-top)) + 54px);
+    top: calc(max(22px, var(--aman-atas)) + 54px);
     right: auto;
-    left: max(24px, env(safe-area-inset-left));
+    left: max(24px, var(--aman-kiri));
   }
 
   .tombol-jeda {
-    top: calc(max(22px, env(safe-area-inset-top)) + 48px);
+    top: calc(max(22px, var(--aman-atas)) + 48px);
   }
 
   .papan-balapan::before {
@@ -665,8 +705,8 @@ legend {
 /* Layar kecil: tinggi area game di bawah 420px. */
 @media (max-height: 419px) {
   .waktu {
-    top: max(14px, env(safe-area-inset-top));
-    right: calc(max(8px, env(safe-area-inset-right)) + 52px);
+    top: max(14px, var(--aman-atas));
+    right: calc(max(8px, var(--aman-kanan)) + 52px);
     font-size: 1.125rem;
   }
 
@@ -675,24 +715,24 @@ legend {
   }
 
   .urutan {
-    left: max(12px, env(safe-area-inset-left));
-    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 64px);
+    left: max(12px, var(--aman-kiri));
+    bottom: calc(max(12px, var(--aman-bawah)) + 64px);
     font-size: 1.125rem;
   }
 
   .lindung {
-    right: max(16px, env(safe-area-inset-right));
-    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 84px);
+    right: max(16px, var(--aman-kanan));
+    bottom: calc(max(16px, var(--aman-bawah)) + 84px);
   }
 
   .bidang-geser {
-    padding-left: max(12px, env(safe-area-inset-left));
-    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    padding-left: max(12px, var(--aman-kiri));
+    padding-bottom: max(12px, var(--aman-bawah));
   }
 
   .bidang-pacu {
-    padding-right: max(16px, env(safe-area-inset-right));
-    padding-bottom: max(16px, env(safe-area-inset-bottom));
+    padding-right: max(16px, var(--aman-kanan));
+    padding-bottom: max(16px, var(--aman-bawah));
   }
 
   .pacu {
@@ -703,9 +743,9 @@ legend {
 
   .pagar-jarak {
     --tepi: 12px;
-    top: max(16px, env(safe-area-inset-top));
-    left: calc(max(12px, env(safe-area-inset-left)) + var(--tepi));
-    right: calc(max(12px, env(safe-area-inset-right)) + 158px);
+    top: max(16px, var(--aman-atas));
+    left: calc(max(12px, var(--aman-kiri)) + var(--tepi));
+    right: calc(max(12px, var(--aman-kanan)) + 158px);
   }
 
   .tiang {
@@ -736,20 +776,20 @@ legend {
   }
 
   .tombol-jeda {
-    top: max(4px, env(safe-area-inset-top));
-    right: max(8px, env(safe-area-inset-right));
+    top: max(4px, var(--aman-atas));
+    right: max(8px, var(--aman-kanan));
   }
 
   .petunjuk {
-    left: max(12px, env(safe-area-inset-left));
-    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 100px);
+    left: max(12px, var(--aman-kiri));
+    bottom: calc(max(12px, var(--aman-bawah)) + 100px);
     padding: 4px 8px;
     font-size: 0.9375rem;
     line-height: 1.35;
   }
 
   .layar-awal {
-    padding: 12px max(12px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
+    padding: 12px max(12px, var(--aman-kanan)) 12px max(16px, var(--aman-kiri));
     font-size: 0.9375rem;
     line-height: 1.35;
   }
@@ -801,13 +841,13 @@ legend {
   }
 
   .panel {
-    left: max(12px, env(safe-area-inset-left));
+    left: max(12px, var(--aman-kiri));
     max-width: calc(100vw - 24px);
     padding: 12px;
   }
 
   .panel-jeda {
-    bottom: max(12px, env(safe-area-inset-bottom));
+    bottom: max(12px, var(--aman-bawah));
   }
 
   .panel-jeda h2 {

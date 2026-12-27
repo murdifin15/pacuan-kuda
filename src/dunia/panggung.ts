@@ -8,7 +8,7 @@ import { buatCahayaLangit, buatMatahari, sorotkan } from "./cahaya.ts";
 import { Joki, muatJoki } from "./joki.ts";
 import { buatGambarKain, buatGambarSeragam } from "./kain.ts";
 import { KameraBalap, type Pandangan } from "./kamera.ts";
-import { KUALITAS, tingkatUntuk, type Kualitas } from "./kualitas.ts";
+import { ketajamanUntuk, KUALITAS, tingkatUntuk, type Kualitas } from "./kualitas.ts";
 import { Kuda, muatKuda } from "./kuda.ts";
 import { Pagar } from "./pagar.ts";
 import { Pemandangan } from "./pemandangan.ts";
@@ -125,8 +125,8 @@ export class Panggung {
 
   /** Menyesuaikan ukuran gambar dan bayangan dengan layar serta pilihan kualitas. */
   sesuaikan(): void {
-    const { ketajaman, bayangan } = KUALITAS[this.#kualitas];
-    this.penggambar.setPixelRatio(Math.min(devicePixelRatio, ketajaman));
+    const { bayangan } = KUALITAS[this.#kualitas];
+    this.penggambar.setPixelRatio(ketajamanUntuk(innerWidth, innerHeight, devicePixelRatio, this.#kualitas));
     this.penggambar.setSize(innerWidth, innerHeight, false);
     this.penggambar.shadowMap.enabled = bayangan > 0;
     const { shadow } = this.#matahari;

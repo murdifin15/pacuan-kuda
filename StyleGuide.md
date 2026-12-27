@@ -63,12 +63,13 @@ Pemain memakai nomor 4 karena kuning paling mudah ditemukan di antara rumput hij
 | Keterangan | 500 | 100% | 14px | 14px |
 
 - "Layar kecil" berarti tinggi area game di bawah 420px.
+- Di layar mendatar setinggi 950px, 1250px, dan 1800px ke atas, semua tulisan dan tombol membesar 1,25, 1,6, dan 2,4 kali.
 - Angka waktu memakai lebar yang sama untuk tiap digit, supaya tidak bergoyang saat berjalan.
 - Tidak ada label huruf besar semua. Huruf besar hanya di awal kalimat dan nama.
 
 ## 4. Tata letak
 
-Teks rata kiri. Jarak: 4, 8, 12, 16, 24, 32, 48px. Tepi layar 12px di layar kecil, 24px di layar besar, dan tidak tertutup lekukan layar HP.
+Teks rata kiri. Jarak: 4, 8, 12, 16, 24, 32, 48px. Tepi layar 12px di layar kecil, 24px di layar besar, dan tidak tertutup lekukan layar HP. Di HP panjang jarak kiri dan kanannya 60px, sedangkan pemandangannya tetap sampai ke tepi. Tepi kanan, 64 sampai 108px dari atas, dikosongkan untuk tombol keluar layar penuh milik Lapakgame.
 
 ### Layar mulai
 
