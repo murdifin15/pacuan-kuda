@@ -18,7 +18,7 @@ describe("kukuMendarat", () => {
   });
 
   it("menghitung sudah berapa lama kukunya mendarat", () => {
-    expect(kukuMendarat(0.3, { nama: "Gallop", fase: 0.4, irama: 2 })[0]).toBeCloseTo(0.015);
+    expect(kukuMendarat(0.3, { nama: "Gallop", fase: 0.44, irama: 2 })[0]).toBeCloseTo(0.015);
     expect(kukuMendarat(0.95, { nama: "Gallop", fase: 0.05, irama: 2 })[0]).toBeCloseTo(0.025);
   });
 

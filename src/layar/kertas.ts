@@ -34,8 +34,8 @@ export const CARA_MAIN = () => [
 
 // Alamat ditulis sebagai teks, karena Lapakgame tidak mengizinkan game membuka tab baru.
 export const KREDIT = () => [
-  teks("Kuda: “Bay Horse” oleh vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0, diubah."),
-  teks("Joki: “Slim Man” oleh vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0, diubah."),
+  teks("Kerangka dan gerak kuda: “Bay Horse” oleh vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0, diubah."),
+  teks("Tubuh kuda, joki, dan perlengkapannya: buatan sendiri dengan Blender."),
   teks("Lisensi CC BY 4.0: https://creativecommons.org/licenses/by/4.0/"),
   teks("Huruf: Archivo, SIL Open Font License 1.1. Grafis 3D: Three.js, MIT."),
 ];

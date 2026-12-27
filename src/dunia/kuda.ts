@@ -25,7 +25,7 @@ const LANGKAH = [
   { nama: "Idle", laju: 0 },
   { nama: "Walk", laju: 0.98 },
   { nama: "Trot", laju: 3.35 },
-  { nama: "Gallop", laju: 9.8 },
+  { nama: "Gallop", laju: 9.5 },
 ] as const;
 
 // Di atas ini kaki tampak bergetar. Sisanya terasa sebagai langkah yang lebih panjang.
@@ -72,15 +72,14 @@ export class Kuda {
     this.#kulit = tubuh.getObjectByName("kulit")!;
     this.pakaiTingkat("dekat");
 
-    const kain = tubuh.getObjectByName("kain") as SkinnedMesh;
+    const kain = tubuh.getObjectByName("kain_kain") as SkinnedMesh;
     const bahan = (kain.material as MeshStandardMaterial).clone();
     bahan.map = gambarKain;
     kain.material = bahan;
 
     // Yang menempel di badan tidak perlu bayangan sendiri. Ini memangkas kerja HP.
-    for (const tipis of [kain, this.#kulit]) tipis.castShadow = false;
     tubuh.traverse((satu) => {
-      if (/eye|mata/i.test(satu.name)) satu.castShadow = false;
+      if (/_(kain|kulit|mata)$/.test(satu.name)) satu.castShadow = false;
     });
 
     this.#pencampur = new AnimationMixer(tubuh);

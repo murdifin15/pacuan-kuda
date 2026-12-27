@@ -5,7 +5,7 @@ const PENDARATAN = {
   Idle: [],
   Walk: [0, 0.24, 0.5, 0.74],
   Trot: [0, 0.03, 0.5, 0.53],
-  Gallop: [0, 0.13, 0.37, 0.51],
+  Gallop: [0, 0.13, 0.41, 0.53],
 } as const;
 
 export type NamaLangkah = keyof typeof PENDARATAN;

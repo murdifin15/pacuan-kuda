@@ -19,8 +19,7 @@ Buka http://localhost:5500. Tambahkan `?uji` untuk melihat angka kelancaran, `ku
 |---|---|
 | `npm run dev` | Mencoba game sendirian, perubahan kode langsung terlihat |
 | `npm run coba-hp` | Membuat hasil jadi dan menyajikannya, supaya bisa dibuka dari HP di Wi-Fi yang sama |
-| `npm run olah-kuda` | Membuat ulang versi ringan kuda, pelana, dan kekang dari `aset/asli/bay-horse.glb` |
-| `npm run olah-joki` | Membuat ulang joki dan seragamnya dari `aset/asli/man-slim.glb` |
+| `npm run olah-model` | Membuat ulang versi ringan kuda dan joki dari hasil Blender di `aset/asli/mentah/` |
 | `npm run cek` | Memeriksa tipe TypeScript |
 | `npm test` | Menjalankan pengujian |
 | `npm run pasang` | Membuat hasil jadi, lalu menyalinnya ke `backend/games/pacuan-kuda/` |
@@ -33,11 +32,31 @@ Setelah `npm run pasang`, nyalakan ulang server Lapakgame supaya perubahannya te
 2. Coba di Lapakgame di laptop sendiri.
 3. Commit folder ini bersama `backend/games/pacuan-kuda/`. Push ke `main` langsung menayangkannya.
 
-`npm run olah-kuda` dan `npm run olah-joki` memerlukan model asli yang tidak ada di repositori karena besar. Alamat unduhannya ada di [aset/LISENSI.md](aset/LISENSI.md).
+## Mengubah bentuk kuda dan joki
+
+Keduanya dipahat dengan skrip Python di `alat/blender/`, dijalankan oleh Blender 5.3. Kerangkanya diambil dari `bay-horse.glb`, yang tidak ada di repositori karena besar. Alamat unduhannya ada di [aset/LISENSI.md](aset/LISENSI.md).
+
+```sh
+# 1. Memahat model lengkap. Angka 0.007 adalah kehalusannya dalam meter
+blender -b --factory-startup -P alat/blender/susun.py -- 0.007 aset/asli/bay-horse.glb aset/asli/kuda-baru.blend
+# 2. Meringankan dan memanggang warnanya
+blender -b aset/asli/kuda-baru.blend -P alat/blender/ekspor.py -- aset/asli/mentah
+# 3. Memampatkan untuk game
+npm run olah-model
+```
+
+| Yang ingin diubah | File |
+|---|---|
+| Bentuk badan, surai, ekor | `badan_kuda.py` |
+| Wajah, topeng, helm, dan badan joki | `badan_joki.py` |
+| Pelana dan kekang | `perlengkapan.py` |
+| Gerakan lari | `gerak.py` |
+| Warna bulu kuda pemain | `warna.py` |
+| Warna bulu lawan, corak seragam, corak helm | `bulu.ts`, `kain.ts`, `helm.ts` di `src/dunia/`, tanpa Blender |
 
 ## Lisensi
 
-Kodenya MIT. Model kuda dan joki memakai CC BY 4.0, jadi nama pembuatnya harus tetap disebut. Rinciannya di [aset/LISENSI.md](aset/LISENSI.md).
+Kodenya MIT. Kerangka dan gerak kudanya memakai CC BY 4.0, jadi nama pembuatnya harus tetap disebut. Rinciannya di [aset/LISENSI.md](aset/LISENSI.md).
 
 ## Susunan
 

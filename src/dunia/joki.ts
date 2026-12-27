@@ -20,18 +20,22 @@ import type { Kuda } from "./kuda.ts";
 import { buatPemuat, satukanTulang } from "./pemuat.ts";
 import { putarTulang, sendiTengah } from "./sendi.ts";
 
-const UKURAN = 0.9; // model aslinya 1,80 m, joki sekitar 1,62 m
 const X = new Vector3(1, 0, 0);
 const BAWAH = new Vector3(0, -1, 0);
 const DEPAN = new Vector3(0, 0, 1);
 const BELAKANG = new Vector3(0, 0, -1);
 
 // Letak di tubuh kuda saat berdiri tegak, dalam meter. Kuda menghadap +Z.
-const DUDUK = new Vector3(0, 1.36, -0.06);
-const PIJAKAN = new Vector3(0.31, 1.09, 0.06);
-const TANGAN = new Vector3(0.085, 1.6, 0.5);
-const SISI_LEHER = new Vector3(0.17, 1.5, 0.72); // tali kendali lewat di luar leher
-const TALI_PELANA = new Vector3(0.2, 1.3, 0.1);
+// Angkanya sama dengan alat/blender/tunggang.py, tempat posenya dicoba.
+const DUDUK = new Vector3(0, 1.44, -0.06);
+const PIJAKAN = new Vector3(0.305, 1.255, -0.045);
+const TANGAN = new Vector3(0.105, 1.655, 0.265);
+const SISI_LEHER = new Vector3(0.175, 1.55, 0.66); // tali kendali lewat di luar leher
+const TALI_PELANA = new Vector3(0.262, 1.4, 0);
+const PUCUK_SANGGURDI = new Vector3(0.078, 0.1, 0.062); // pada joki yang berdiri
+
+/** Bagian bungkukan yang ditanggung tiap ruas. Makin ke atas makin besar, supaya punggungnya membulat. */
+const LENGKUNG = { Hips: 0.5, Spine: 0.82, Spine1: 1.12, Spine2: 1.38, Neck: 0.85, Head: 0.16 } as const;
 
 const TULANG = [
   "Hips", "Spine", "Spine1", "Spine2", "Neck", "Head",
@@ -83,6 +87,7 @@ export class Joki {
   readonly #tali = new Tali(4);
   readonly #wujud = new Group();
   readonly #pinggul = new Vector3();
+  #ayun = 0; // 0 sampai 1, seberapa jauh badan mengikuti irama lari
   #condong = 0; // 0 duduk tegak, 1 setengah berdiri, lebih dari 1 merunduk saat memacu
   #pertama = true;
 
@@ -100,11 +105,10 @@ export class Joki {
       this.#letak[nama] = this.#asal[nama].clone();
       this.#putar[nama] = new Quaternion();
     }
-    const bahanSeragam = new MeshStandardMaterial({ map: seragam, roughness: 0.55, vertexColors: true, side: DoubleSide });
+    const bahanSeragam = new MeshStandardMaterial({ map: seragam, roughness: 0.36, vertexColors: true });
     this.#tubuh.traverse((satu) => {
       if (!(satu instanceof SkinnedMesh)) return;
       const bahan = satu.material as MeshStandardMaterial;
-      satu.castShadow = bahan.name === "Seragam";
       if (bahan.name === "Seragam") satu.material = bahanSeragam;
     });
 
@@ -123,7 +127,6 @@ export class Joki {
       kekang: new Tempelan(kuda, tanda > 0 ? "kekang_kiri" : "kekang_kanan", kuda.letakAwal(tanda > 0 ? "kekang_kiri" : "kekang_kanan")),
     }));
 
-    this.#tubuh.scale.setScalar(UKURAN);
     this.#wujud.add(this.#tubuh, this.#tali.wujud);
     kuda.wujud.add(this.#wujud);
   }
@@ -157,17 +160,15 @@ export class Joki {
     this.#pinggul.z = MathUtils.damp(this.#pinggul.z, duduk.z, 14, dt);
     const berdiri = MathUtils.clamp(c, 0, 1);
     this.#letak.Hips.copy(this.#pinggul);
-    this.#letak.Hips.y += 0.135 + 0.1 * berdiri - 0.035 * Math.max(0, c - 1);
-    this.#letak.Hips.z += -0.02 - 0.17 * berdiri;
-    this.#letak.Hips.divideScalar(UKURAN);
+    // Saat berlari, punggungnya membuka dan menutup mengikuti langkah kuda.
+    const { nama, fase } = this.#kuda.langkah;
+    this.#ayun = MathUtils.damp(this.#ayun, nama === "Gallop" ? berdiri : 0, 3, dt);
+    const irama = 2 * Math.PI * fase;
+    this.#letak.Hips.y += 0.122 + 0.115 * berdiri - 0.03 * Math.max(0, c - 1) + 0.012 * this.#ayun * Math.sin(irama + 1.1);
+    this.#letak.Hips.z += -0.02 - 0.165 * berdiri + 0.014 * this.#ayun * Math.cos(irama);
 
-    const bungkuk = MathUtils.degToRad(8 + 58 * berdiri + 30 * Math.max(0, c - 1));
-    this.#putar.Hips.setFromAxisAngle(X, bungkuk * 0.72);
-    this.#putar.Spine.setFromAxisAngle(X, bungkuk * 0.86);
-    this.#putar.Spine1.setFromAxisAngle(X, bungkuk);
-    this.#putar.Spine2.setFromAxisAngle(X, bungkuk * 1.08);
-    this.#putar.Neck.setFromAxisAngle(X, bungkuk * 0.55);
-    this.#putar.Head.setFromAxisAngle(X, bungkuk * 0.12);
+    const bungkuk = MathUtils.degToRad(8 + 50 * berdiri + 22 * Math.max(0, c - 1) + 4.5 * this.#ayun * Math.sin(irama + 0.4));
+    for (const [ruas, bagian] of Object.entries(LENGKUNG)) this.#putar[ruas as NamaTulang].setFromAxisAngle(X, bungkuk * bagian);
     this.#putar.LeftShoulder.copy(this.#putar.Spine2);
     this.#putar.RightShoulder.copy(this.#putar.Spine2);
     this.#turunkan("Spine", "Hips");
@@ -180,15 +181,14 @@ export class Joki {
   #aturKaki({ tanda, nama, pijakan, pelana }: Sisi): void {
     const [paha, betis, kaki] = [`${nama}UpLeg`, `${nama}Leg`, `${nama}Foot`] as const;
     this.#turunkan(paha, "Hips");
-    const tujuan = pijakan.ambil(this.#letak[kaki], this.#kuda);
-    tujuan.divideScalar(UKURAN);
-    const tekuk = v2.set(tanda * 0.32, 0.25, 1).normalize();
+    pijakan.ambil(this.#letak[kaki], this.#kuda);
+    const tekuk = v2.set(tanda * 0.42, 0.3, 1).normalize();
     this.#duaRuas(paha, betis, kaki, BAWAH, DEPAN, tekuk);
-    // Tumit sedikit turun dan ujung kaki sedikit keluar.
-    this.#putar[kaki].setFromAxisAngle(X, -0.12).multiply(q1.setFromAxisAngle(BAWAH, -tanda * 0.12));
+    // Ujung kaki sedikit keluar.
+    this.#putar[kaki].setFromAxisAngle(X, 0.1).multiply(q1.setFromAxisAngle(BAWAH, -tanda * 0.22));
 
-    const injak = v3.copy(this.#letak[kaki]).multiplyScalar(UKURAN);
-    injak.y -= 0.005;
+    const injak = v3.set(PUCUK_SANGGURDI.x * tanda, PUCUK_SANGGURDI.y, PUCUK_SANGGURDI.z).sub(this.#asal[kaki]);
+    injak.applyQuaternion(this.#putar[kaki]).add(this.#letak[kaki]);
     this.#tali.atur(tanda > 0 ? 2 : 3, pelana.ambil(v4, this.#kuda), injak);
   }
 
@@ -199,13 +199,12 @@ export class Joki {
     const tujuan = tangan.ambil(this.#letak[telapak], this.#kuda);
     // Saat duduk tegak tangan ditarik mendekat, saat memacu didorong ke depan.
     tujuan.z += 0.13 * (this.#condong - 1);
-    tujuan.divideScalar(UKURAN);
-    const tekuk = v2.set(tanda * 0.75, -0.6, -0.55).normalize();
+    const tekuk = v2.set(tanda * 0.42, -0.75, -0.55).normalize();
     this.#duaRuas(lengan, siku, telapak, v3.set(tanda, 0, 0), BELAKANG, tekuk);
     this.#putar[telapak].copy(this.#putar[siku]);
 
-    const genggam = v3.set(tanda * 0.055, -0.01, 0.02).applyQuaternion(this.#putar[telapak]);
-    genggam.add(this.#letak[telapak]).multiplyScalar(UKURAN);
+    const genggam = v3.set(tanda * 0.062, 0, 0).applyQuaternion(this.#putar[telapak]);
+    genggam.add(this.#letak[telapak]);
     this.#tali.atur(tanda > 0 ? 0 : 1, genggam, kekang.ambil(v4, this.#kuda), leher.ambil(v5, this.#kuda));
   }
 

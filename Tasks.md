@@ -114,6 +114,17 @@ Commit dan push hanya bila diminta, karena push ke `main` langsung menayangkan w
 
 **Selesai bila:** saat layar penuh, game sebesar layar di HP, tablet, laptop, dan monitor, tanpa tombol yang bertabrakan.
 
+## 11. Kuda dan joki buatan sendiri
+- [x] Pahat kuda dan joki dengan Blender, sampai bentuknya disetujui pengguna
+- [x] Ganti joki menjadi anak seukuran murid SD, lalu beri topeng rajut dan helm. Tanpa cambuk, sesuai PRD bagian 3
+- [x] Ringankan modelnya menjadi tiga tingkat
+- [x] Pasang ke game dengan enam warna kuda dan enam corak seragam dan helm
+- [x] Uji satu balapan penuh, dan bandingkan kelancarannya dengan versi lama
+- [x] Perbarui sampul, kredit, dan catatan lisensi
+- [x] Tanya pengguna, lalu commit dan push
+
+**Selesai bila:** pengguna sudah melihat gambar balapannya dan setuju untuk ditayangkan.
+
 ## Setelah MVP
 - [ ] Uji Safari di perangkat Apple
 - [ ] Pilihan kuda dan warna seragam

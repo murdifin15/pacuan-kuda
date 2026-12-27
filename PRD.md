@@ -1,6 +1,6 @@
 # PRD: Pacuan Kuda
 
-Status: disetujui 27 Desember 2026. Pada hari yang sama model kudanya diganti dari Akhal-Teke ke Bay Horse, karena mengunduh dari Sketchfab ternyata memerlukan akun Epic Games.
+Status: disetujui 27 Desember 2026. Pada hari yang sama model kudanya diganti dari Akhal-Teke ke Bay Horse, karena mengunduh dari Sketchfab ternyata memerlukan akun Epic Games. Setelah rilis, tubuh kuda dan jokinya dibuat ulang sendiri dengan Blender atas permintaan pengguna, dan dari Bay Horse hanya kerangka dan geraknya yang masih dipakai.
 
 ## 1. Ringkasan
 
@@ -125,16 +125,16 @@ Syarat: gratis, boleh dipakai di web publik, **dan** boleh disebarkan ulang di G
 
 | Bahan | Sumber | Lisensi | Kewajiban |
 |---|---|---|---|
-| Kuda | [Bay Horse oleh vinish.dev](https://vinish.dev/free-3d-models/premium-farm-animals-and-pets) | CC BY 4.0 | Cantumkan pembuat, alamat webnya, lisensi, dan keterangan "diubah" |
-| Joki | [Slim Man oleh vinish.dev](https://vinish.dev/free-3d-models/base-bodies) | CC BY 4.0 | Sama seperti kuda |
+| Kerangka dan gerak kuda | [Bay Horse oleh vinish.dev](https://vinish.dev/free-3d-models/premium-farm-animals-and-pets) | CC BY 4.0 | Cantumkan pembuat, alamat webnya, lisensi, dan keterangan "diubah" |
+| Tubuh kuda dan joki | Dibuat sendiri dengan Blender | Milik proyek | Tidak ada |
 | Helm, pelana, tali kekang, kain nomor, gerbang, pagar | Dibuat sendiri dengan kode | Milik proyek | Tidak ada |
 | Langit, rumput, bukit, pohon, bendera | Dibuat sendiri dengan kode | Milik proyek | Tidak ada |
 
 - Layar mulai punya bagian "Kredit". Alamat web ditulis sebagai teks biasa, karena iframe platform tidak mengizinkan membuka tab baru.
 - `aset/LISENSI.md` mencatat setiap bahan: sumber, pembuat, lisensi, tanggal diambil, dan apa yang diubah. Salinannya ikut di hasil jadi.
-- Lisensi MIT repositori **tidak** berlaku untuk model kuda. Hal ini ditulis di `aset/LISENSI.md`.
+- Lisensi MIT repositori **tidak** berlaku untuk kerangka dan gerak kuda. Hal ini ditulis di `aset/LISENSI.md`.
 
-**Data model kuda** (diperiksa dari filenya, 27 Desember 2026): 40.840 segitiga, 43 tulang, GLB 7,7 MB, 17 animasi. Yang dipakai `Idle`, `Look Around`, `Walk`, `Trot`, dan `Gallop`. Laju asli langkahnya 0,98, 3,35, dan 9,8 m/dtk untuk tiga yang terakhir. Tidak ada pelana. Versi olahannya 1,5 MB.
+**Data model** (diperiksa dari filenya, 27 Desember 2026): kuda 43 tulang dengan empat animasi, `Idle`, `Walk`, `Trot`, dan `Gallop`. Laju asli langkahnya 0,98, 3,35, dan 9,5 m/dtk untuk tiga yang terakhir. `Gallop` dibuat sendiri. Joki 20 tulang, tingginya 1,32 meter, dan posenya diatur lewat kode.
 
 ## 7. Rekomendasi Stack
 
@@ -152,7 +152,7 @@ Syarat: gratis, boleh dipakai di web publik, **dan** boleh disebarkan ulang di G
 - **Babylon.js:** lebih lengkap dari awal, tetapi ukurannya lebih besar dan contohnya lebih sedikit.
 - **Unity atau Godot:** punya editor visual, tetapi hasil webnya jauh lebih berat untuk HP dan harus mempelajari aplikasi baru.
 
-**Blender tidak wajib.** Semula disebut sebagai alat pengolah model. Setelah diperiksa, glTF Transform cukup untuk meringankan kuda, dan pose joki bisa diatur lewat kode. Blender (gratis, versi portabel di drive D) hanya cadangan bila hasilnya kurang rapi.
+**Blender** (gratis, versi portabel di drive D) dipakai untuk membuat kuda dan joki, dijalankan lewat skrip di `alat/blender/`. Yang menjalankan atau mengubah kode game tidak perlu memasangnya, karena versi ringannya sudah ada di repositori.
 
 ## 8. Susunan teknis
 
@@ -169,7 +169,7 @@ sumber-game/pacuan-kuda/
     asli/       unduhan asli, tidak di-commit
     olahan/     versi ringan yang dipakai game
     LISENSI.md
-  alat/         skrip pengolah model dan penyalin hasil build
+  alat/         skrip Blender, pengolah model, dan penyalin hasil build
   katalog/      game.json dan sampul.webp
 ```
 
@@ -214,7 +214,7 @@ sumber-game/pacuan-kuda/
 | Kelancaran di laptop, pilihan Seimbang | 60 gambar per detik |
 | Seluruh file game | Maksimal 15 MB |
 | Satu file model kuda, semua tingkat kerincian | Maksimal 4 MB |
-| Segitiga per kuda | Dekat 16 ribu, sedang 6 ribu, jauh 3,6 ribu. Di bawah 3 ribu bentuknya rusak |
+| Segitiga per kuda, tanpa joki | Dekat 24 ribu, sedang 11 ribu, jauh 5 ribu, sudah termasuk pelana dan kekang |
 | Ukuran layar | Dari 320 x 180 sampai monitor 4K dan ultrawide, mendatar dan tegak, tanpa jalur kosong |
 | Target sentuh | Minimal 44 x 44px |
 | Kontras teks | Minimal 4,5:1 |
@@ -224,11 +224,12 @@ Hasil ukur tahap 8 dan 9, 27 Desember 2026, di laptop pengembangan:
 
 | Hal | Hasil |
 |---|---|
-| Laptop, Seimbang, enam kuda | 92 sampai 106 gambar per detik |
+| Laptop, enam kuda baru | Hemat 95 sampai 98, Seimbang 75 sampai 79, Tinggi 68 sampai 72 gambar per detik. Versi lama diukur bergantian: 95 sampai 100, 73 sampai 78, dan 68 sampai 69 |
 | Tiruan HP, prosesor diperlambat 6 kali, Hemat | 26 sampai 30 gambar per detik saat laptop sedang sibuk. Tepat di batas, jadi perlu diukur di HP sungguhan |
+| Tiruan HP yang sama, kuda baru | 24 sampai 31 gambar per detik, versi lama 19 sampai 26 bila diukur bergantian. Memuat 10 sampai 12 detik, sama dengan versi lama |
 | Satu balapan penuh di Chrome 159, Edge 159, dan Firefox 162 | Berhasil, 97 sampai 132 gambar per detik di laptop |
 | Seimbang di 1920 x 1080 dan 2560 x 1440 | 60 sampai 63 gambar per detik, sebelumnya 48 dan 30 |
-| Seluruh file game | 2,71 MB, model kuda 1,6 MB |
+| Seluruh file game | 2,07 MB, model kuda 0,75 MB dan joki 0,4 MB |
 | Kontras teks terendah | 5,0:1 |
 | Target sentuh di 320 x 180 | Semua minimal 44 x 44px |
 
@@ -241,7 +242,7 @@ Bila browser tidak mendukung WebGL 2 atau model gagal diunduh, tampil pesan jela
 3. Uji otomatis membuktikan bahwa memacu terus lebih lambat daripada mengatur tenaga, dan berlindung di belakang kuda lain menghemat stamina.
 4. Tidak ada kuda yang saling menembus dalam sepuluh balapan percobaan.
 5. Syarat kualitas di bagian 9 terpenuhi, diukur di HP sungguhan.
-6. Kredit kuda terlihat di dalam game, dan `aset/LISENSI.md` lengkap.
+6. Kredit kerangka kuda terlihat di dalam game, dan `aset/LISENSI.md` lengkap.
 
 ## 11. Risiko
 
@@ -249,7 +250,7 @@ Bila browser tidak mendukung WebGL 2 atau model gagal diunduh, tampil pesan jela
 |---|---|
 | Enam kuda terlalu berat untuk HP | Diuji paling awal, di tahap 2, sebelum membuat lintasan. Bila gagal, jumlah lawan atau kerincian dikurangi |
 | Kuda rusak bentuknya setelah poligon dikurangi | Dibandingkan berdampingan dengan aslinya. Sudah diperiksa di tahap 2: tingkat dekat dan sedang nyaris sama dengan aslinya |
-| Surai kuda kaku dan ototnya sederhana | Dipoles lewat cahaya, warna bulu, dan perlengkapan. Kuda pacu memang sering bersurai kepang pendek |
+| Anak kecil sebagai joki tampak dalam bahaya | Kuda dan joki tidak pernah jatuh atau cedera, dan tidak ada cambuk |
 | Joki tampak menempel, bukan menunggang | Pinggul dan lutut joki digerakkan mengikuti punggung kuda |
 | Model dihapus dari situs pembuatnya | Versi olahan disimpan di repositori, disertai catatan lisensi dan tanggal pengambilan |
 | Area game kecil di HP yang dipegang tegak | Lapakgame membuka game layar penuh dan mendatar. Tampilan tetap terbaca di 320 x 180 |

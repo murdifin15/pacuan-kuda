@@ -13,9 +13,8 @@
     "test": "vitest run",
     "build": "tsc && vite build",
     "pasang": "npm run build && node alat/pasang.ts",
-    "olah-kuda": "node alat/olah-kuda.ts",
-    "coba-hp": "npm run build && vite preview --host --port 5500 --strictPort",
-    "olah-joki": "node alat/olah-joki.ts"
+    "olah-model": "node alat/olah-model.ts",
+    "coba-hp": "npm run build && vite preview --host --port 5500 --strictPort"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.0",

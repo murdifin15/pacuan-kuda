@@ -35,7 +35,7 @@ Kabut juga berguna secara teknis: benda jauh memudar, sehingga pohon dan bukit b
 | Pinus di atas Kuning pelana | 8,66 | Ya |
 
 ### Warna kain pelana
-Mengikuti kebiasaan pacuan sungguhan: tiap nomor punya warna tetap, dipakai di kain pelana, seragam, dan helm joki.
+Mengikuti kebiasaan pacuan sungguhan: tiap nomor punya warna tetap, dipakai di kain pelana dan seragam joki. Helmnya memakai warna yang senada, kecuali helm pemain yang biru tua bercorak garis warna-warni supaya mudah dikenali dari belakang.
 
 | Nomor | Kain | Angka | Rasio |
 |---|---|---|---|
@@ -159,9 +159,9 @@ Di layar kecil, daftar kuda bisa digulir, sedangkan tombol "Balapan lagi" selalu
 | Pagar | Putih, dengan tiang jarak tiap 200 meter. Ini sumber bentuk pagar jarak di layar |
 | Penonton | Tidak ada di MVP. Hanya suara sorak dan beberapa bendera kain dekat finis |
 
-**Kuda.** Warna asli Bay Horse, cokelat merah dengan kaki hitam, untuk kuda pemain. Lawan memakai model yang sama dengan warna bulu berbeda: hitam, abu-abu, cokelat tua, cokelat terang, dan krem. Langkah tiap kuda dimulai di waktu berbeda supaya tidak kompak seperti robot.
+**Kuda.** Bergaya kartun yang rapi: badan berotot yang mengilap, surai dan ekor berhelai tebal. Kuda pemain cokelat keemasan, bergaris putih di dahi dan berkaus kaki putih. Lawan memakai model yang sama dengan warna bulu berbeda: hitam, abu-abu, cokelat tua, keemasan bersurai putih, dan krem. Langkah tiap kuda dimulai di waktu berbeda supaya tidak kompak seperti robot.
 
-**Joki.** Orang dewasa dengan helm, kacamata, seragam lengan panjang, celana putih, dan sepatu bot. Posisi setengah berdiri, badan condong ke depan. Lebih rendah saat memacu.
+**Joki.** Anak seukuran murid SD, setinggi 1,32 meter. Memakai topeng rajut warna khaki yang hanya membuka mata, hidung, dan mulut, helm bulat tanpa pet yang bercorak bintang dan garis, seragam lengan panjang, celana putih, dan sepatu bot. Corak seragam dan warna helm tiap nomor berbeda. Topengnya harus terbaca sebagai kain, bukan warna kulit, jadi jangan dibuat cokelat tua. Posisi setengah berdiri, badan condong ke depan. Lebih rendah saat memacu.
 
 **Kamera.** Di belakang dan sedikit di atas joki, tertinggal sedikit saat kuda bergeser. Saat memacu, sudut pandang melebar perlahan.
 
@@ -222,7 +222,7 @@ Santai, singkat, memakai "kamu". Satu tindakan memakai satu nama di semua tempat
 | Tanpa WebGL 2 | Browser ini belum mendukung grafis 3D. Buka dengan Chrome, Edge, Firefox, atau Safari terbaru. |
 | HP tegak | Miringkan HP untuk pandangan lebih luas |
 
-Kredit: "Kuda: "Bay Horse" oleh vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0, diubah. Joki: "Slim Man" oleh vinish.dev, CC BY 4.0, diubah. Huruf: Archivo, OFL."
+Kredit: "Kerangka dan gerak kuda: "Bay Horse" oleh vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0, diubah. Tubuh kuda, joki, dan perlengkapannya: buatan sendiri dengan Blender. Huruf: Archivo, OFL."
 
 ## 10. Hasil tinjauan rencana
 
