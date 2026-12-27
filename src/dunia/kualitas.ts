@@ -1,0 +1,48 @@
+import type { Tingkat } from "./kuda.ts";
+
+export type Kualitas = "hemat" | "seimbang" | "tinggi";
+
+type Setelan = {
+  nama: string;
+  /** Batas ketajaman. Layar HP sering 3 kali lebih rapat daripada yang diperlukan. */
+  ketajaman: number;
+  bayangan: number; // 0 berarti tanpa bayangan
+  /** Jarak dari kamera, dalam meter, untuk memakai bentuk "dekat" dan "sedang". */
+  jarak: [number, number];
+  rumput: number; // rumpun rumput di sekitar kamera
+};
+
+export const KUALITAS: Record<Kualitas, Setelan> = {
+  hemat: { nama: "Hemat", ketajaman: 1, bayangan: 0, jarak: [5, 12], rumput: 900 },
+  seimbang: { nama: "Seimbang", ketajaman: 1.5, bayangan: 1024, jarak: [9, 25], rumput: 2800 },
+  tinggi: { nama: "Tinggi", ketajaman: 2, bayangan: 2048, jarak: [18, 45], rumput: 6000 },
+};
+
+/** Di atas ini satu gambar terlalu lama untuk 60 gambar per detik. */
+const TERLALU_BERAT = 15; // milidetik
+
+/** Pilihan awal menurut lamanya menggambar enam kuda di Seimbang. "Tinggi" hanya dipilih oleh pemain. */
+export function kualitasUntuk(milidetik: number): Kualitas {
+  return milidetik > TERLALU_BERAT ? "hemat" : "seimbang";
+}
+
+const TERSENDAT = 1000 / 34; // milidetik per gambar
+const SABAR = 3; // detik
+
+/** Mengawasi balapan. Bernilai true bila gambarnya terus tersendat, sehingga grafis perlu diturunkan. */
+export class PengawasKelancaran {
+  #rata = 1000 / 60;
+  #lama = 0;
+
+  catat(ms: number): boolean {
+    if (ms > 250) return false; // jeda sesaat, misalnya kembali dari tab lain
+    this.#rata += (ms - this.#rata) * 0.05;
+    this.#lama = this.#rata > TERSENDAT ? this.#lama + ms / 1000 : 0;
+    return this.#lama > SABAR;
+  }
+}
+
+export function tingkatUntuk(jarak: number, kualitas: Kualitas): Tingkat {
+  const [dekat, sedang] = KUALITAS[kualitas].jarak;
+  return jarak < dekat ? "dekat" : jarak < sedang ? "sedang" : "jauh";
+}

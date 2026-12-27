@@ -1,0 +1,945 @@
+/* Hanya subset latin, supaya huruf untuk bahasa lain tidak ikut terpasang. */
+@font-face {
+  font-family: "Archivo Variable";
+  src: url("@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+:root {
+  --kabut: #dce5e3;
+  --pinus: #1b322e;
+  --pinus-muda: #40605a;
+  --kuning: #ffc629;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--kabut);
+  color: var(--pinus);
+  font: 400 1rem/1.5 "Archivo Variable", system-ui, sans-serif;
+  /* Tahan tombol di HP tidak boleh memilih teks atau menggeser halaman. */
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+#dunia {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#layar {
+  position: fixed;
+  inset: 0;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+
+.tombol-utama {
+  min-height: 44px;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--kuning);
+  color: var(--pinus);
+  font: inherit;
+  font-weight: 700;
+}
+
+:focus-visible {
+  outline: 3px solid var(--pinus);
+  outline-offset: 3px;
+}
+
+/* ---- Selama balapan ---- */
+
+/* Selubung kabut tipis di tepi atas, supaya waktu terbaca di depan pohon maupun langit. */
+.papan-balapan::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: 104px;
+  /* Rata di belakang tulisan, baru memudar di bawahnya. Kontrasnya tetap cukup di depan pohon tergelap. */
+  background: linear-gradient(rgb(220 229 227 / 0.88) 52%, rgb(220 229 227 / 0));
+  pointer-events: none;
+}
+
+.waktu {
+  position: fixed;
+  top: max(17px, env(safe-area-inset-top));
+  right: calc(max(24px, env(safe-area-inset-right)) + 56px);
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-stretch: 125%;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+/* Di atas rumput yang ramai, jadi keduanya memakai alas. */
+.urutan,
+.lindung {
+  position: fixed;
+  margin: 0;
+  border-radius: 3px;
+  background: var(--kabut);
+}
+
+.urutan {
+  left: max(24px, env(safe-area-inset-left));
+  bottom: calc(max(24px, env(safe-area-inset-bottom)) + 72px);
+  padding: 0 10px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-stretch: 125%;
+  line-height: 1.4;
+}
+
+.lindung {
+  right: max(24px, env(safe-area-inset-right));
+  bottom: calc(max(24px, env(safe-area-inset-bottom)) + 116px);
+  padding: 2px 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.urutan:empty,
+.lindung:empty {
+  display: none;
+}
+
+@media not (any-pointer: coarse) {
+  .urutan {
+    bottom: max(24px, env(safe-area-inset-bottom));
+  }
+}
+
+.bidang {
+  position: fixed;
+  bottom: 0;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bidang-geser {
+  left: 0;
+  padding: 32px 24px max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+}
+
+.bidang-pacu {
+  right: 0;
+  padding: 32px max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) 32px;
+}
+
+.geser {
+  display: flex;
+  gap: 8px;
+}
+
+.geser-tombol {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  background: rgb(27 50 46 / 0.7);
+  transition: background-color 100ms;
+}
+
+.geser-tombol.ditekan {
+  background: var(--pinus);
+}
+
+.geser-tombol svg {
+  width: 32px;
+  fill: none;
+  stroke: var(--kabut);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.geser-kanan svg {
+  transform: scaleX(-1);
+}
+
+/* Tanpa layar sentuh, tombol geser tidak ada gunanya. */
+@media not (any-pointer: coarse) {
+  .bidang-geser {
+    display: none;
+  }
+}
+
+.pacu {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--pinus);
+  box-shadow: 0 0 0 4px rgb(27 50 46 / 0.7);
+  overflow: hidden;
+  font-size: 1.125rem;
+  font-weight: 700;
+  transition: transform 100ms, box-shadow 100ms;
+}
+
+.pacu.ditekan {
+  transform: scale(0.94);
+  box-shadow: 0 0 0 4px var(--pinus);
+}
+
+.pacu-lapis {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--kabut);
+}
+
+.pacu-isi {
+  background: var(--kuning);
+  color: var(--pinus);
+  clip-path: inset(calc(100% - var(--isi, 100%)) 0 0);
+}
+
+/* Garis tujuan: kuda bisa dipacu lagi setelah isinya sampai di sini. */
+.pacu.lelah::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 15%;
+  height: 2px;
+  background: var(--kabut);
+}
+
+.pacu.lelah .pacu-isi {
+  background: repeating-linear-gradient(135deg, var(--kuning) 0 6px, #c9971a 6px 12px);
+}
+
+/* Pagar jarak: rel putih dengan tiang, seperti pagar lintasannya. */
+.pagar-jarak {
+  --tepi: 14px;
+  position: fixed;
+  top: max(22px, env(safe-area-inset-top));
+  left: calc(max(24px, env(safe-area-inset-left)) + var(--tepi));
+  right: calc(max(24px, env(safe-area-inset-right)) + 228px);
+  height: 4px;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(27 50 46 / 0.35);
+}
+
+.tiang {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 18px;
+  margin-left: -1px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(27 50 46 / 0.35);
+}
+
+.tiang span {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* Selebar pagar, jadi menggeser sekian persen berarti sekian persen lintasan. */
+.di-pagar {
+  position: absolute;
+  inset: 0;
+}
+
+/* Lawan di atas rel dan pemain di bawahnya, supaya tidak saling menutupi saat berdekatan. */
+.di-pagar .nomor {
+  position: absolute;
+  top: -9px;
+  left: 0;
+  transform: translate(-50%, -50%);
+}
+
+.di-pagar .nomor-pemain {
+  top: 15px;
+}
+
+.nomor {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgb(27 50 46 / 0.35);
+  font-size: 0.875rem;
+  font-weight: 800;
+  font-stretch: 125%;
+  line-height: 1;
+}
+
+.nomor-pemain {
+  width: 26px;
+  height: 26px;
+  box-shadow: 0 0 0 2px var(--pinus);
+  font-size: 1.125rem;
+}
+
+.tombol-jeda {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(24px, env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--pinus);
+}
+
+.tombol-jeda svg {
+  width: 24px;
+  stroke: var(--kabut);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.petunjuk {
+  position: fixed;
+  left: max(24px, env(safe-area-inset-left));
+  bottom: calc(max(24px, env(safe-area-inset-bottom)) + 124px);
+  max-width: min(21rem, calc(100vw - 48px));
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 3px;
+  background: var(--kabut);
+}
+
+.petunjuk:empty {
+  display: none;
+}
+
+@media not (any-pointer: coarse) {
+  .petunjuk {
+    max-width: min(21rem, calc(100vw - 172px));
+    bottom: calc(max(24px, env(safe-area-inset-bottom)) + 52px);
+  }
+}
+
+/* ---- Memuat dan mulai ---- */
+h1,
+h2 {
+  margin: 0;
+  font-weight: 800;
+  font-stretch: 125%;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.layar-awal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom))
+    max(48px, env(safe-area-inset-left));
+  /* Kabut yang menebal di sisi tulisan, bagian dari pemandangan dan bukan kotak. */
+  background: linear-gradient(90deg, rgb(220 229 227 / 0.94) 22%, rgb(220 229 227 / 0) 62%);
+}
+
+.layar-awal > * {
+  flex: none;
+}
+
+.layar-awal h1 {
+  max-width: 7ch;
+  font-size: 4rem;
+}
+
+.layar-awal p {
+  max-width: 24rem;
+  margin: 0;
+}
+
+.layar-awal .pembuka {
+  margin: 12px 0 24px;
+}
+
+.layar-awal .kabar {
+  margin-bottom: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.layar-awal .pagar-jarak {
+  position: relative;
+  inset: auto;
+  width: min(18rem, 70vw);
+  margin: 16px 0 24px 14px;
+}
+
+.layar-awal .tiang span {
+  display: none;
+}
+
+.layar-awal .terbaik {
+  margin: 12px 0 24px;
+  color: var(--pinus-muda);
+  font-weight: 500;
+}
+
+.layar-awal .miringkan {
+  display: none;
+}
+
+.baris {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tombol-utama {
+  font-size: 1.125rem;
+}
+
+button {
+  cursor: pointer;
+}
+
+.tombol-biasa {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--pinus);
+  color: var(--kabut);
+  font: inherit;
+  font-weight: 700;
+}
+
+.kertas {
+  width: min(32rem, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--kabut);
+  color: var(--pinus);
+}
+
+.kertas[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.kertas::backdrop {
+  background: rgb(27 50 46 / 0.55);
+}
+
+.kertas-isi {
+  overflow: auto;
+  padding: 24px 24px 0;
+  overflow-wrap: anywhere;
+  touch-action: pan-y;
+}
+
+.kertas-isi p {
+  margin: 12px 0 0;
+}
+
+.kertas .tombol-biasa {
+  align-self: flex-start;
+  flex: none;
+  margin: 16px 24px 24px;
+}
+
+fieldset {
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+.kertas-isi > .pilihan {
+  margin-top: 8px;
+}
+
+.pilihan {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.pilihan input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0 0 0 4px;
+  accent-color: var(--pinus);
+}
+
+.pilihan:has(:focus-visible) {
+  border-radius: 3px;
+  outline: 3px solid var(--pinus);
+  outline-offset: -3px;
+}
+
+.pilihan :focus-visible {
+  outline: 0;
+}
+
+/* ---- Jeda dan hasil ---- */
+.panel {
+  position: fixed;
+  left: max(24px, env(safe-area-inset-left));
+  max-width: calc(100vw - 48px);
+  padding: 24px;
+  border-radius: 8px;
+  background: var(--kabut);
+  animation: muncul 200ms ease-out;
+}
+
+@keyframes muncul {
+  from {
+    opacity: 0;
+  }
+}
+
+.panel-jeda {
+  bottom: max(24px, env(safe-area-inset-bottom));
+}
+
+.panel-jeda h2 {
+  margin-bottom: 16px;
+  font-size: 1.75rem;
+}
+
+.panel-hasil {
+  top: 50%;
+  display: grid;
+  gap: 16px;
+  width: 25rem;
+  max-height: calc(100dvh - 48px);
+  translate: 0 -50%;
+}
+
+.urutan-akhir {
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-stretch: 100%;
+}
+
+.waktu-akhir {
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 800;
+  font-stretch: 125%;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.banding {
+  margin: 0;
+  color: var(--pinus-muda);
+  font-weight: 500;
+}
+
+.daftar {
+  min-height: 0;
+  margin: 0;
+  padding: 2px;
+  overflow: auto;
+  list-style: none;
+  touch-action: pan-y;
+}
+
+.daftar li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 32px;
+  font-variant-numeric: tabular-nums;
+}
+
+.daftar .peringkat {
+  width: 1.25rem;
+}
+
+/* Lebarnya disamakan, supaya waktu tetap sejajar walau nomor pemain lebih besar. */
+.daftar .nomor:not(.nomor-pemain) {
+  margin: 0 3px;
+}
+
+.daftar .catatan-waktu {
+  white-space: nowrap;
+}
+
+.kamu {
+  font-weight: 700;
+}
+
+.panel-hasil .tombol-utama {
+  justify-self: start;
+}
+
+/* Layar tegak: kudanya di atas, tulisannya di bawah. */
+@media (max-aspect-ratio: 1/1) {
+  .layar-awal {
+    justify-content: flex-end;
+    padding-left: max(24px, env(safe-area-inset-left));
+    background: linear-gradient(0deg, rgb(220 229 227 / 0.96) 40%, rgb(220 229 227 / 0) 66%);
+  }
+
+  .layar-awal h1 {
+    max-width: none;
+    font-size: clamp(2rem, 11vw, 4rem);
+  }
+
+  .panel-hasil {
+    top: auto;
+    bottom: max(24px, env(safe-area-inset-bottom));
+    max-height: 62dvh;
+    translate: none;
+  }
+
+  .pagar-jarak {
+    right: calc(max(24px, env(safe-area-inset-right)) + var(--tepi));
+  }
+
+  .waktu {
+    top: calc(max(22px, env(safe-area-inset-top)) + 54px);
+    right: auto;
+    left: max(24px, env(safe-area-inset-left));
+  }
+
+  .tombol-jeda {
+    top: calc(max(22px, env(safe-area-inset-top)) + 48px);
+  }
+
+  .papan-balapan::before {
+    height: 170px;
+    background: linear-gradient(rgb(220 229 227 / 0.88) 64%, rgb(220 229 227 / 0));
+  }
+
+  @media (any-pointer: coarse) {
+    .layar-awal .miringkan {
+      display: block;
+      margin-top: 16px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Layar kecil: tinggi area game di bawah 420px. */
+@media (max-height: 419px) {
+  .waktu {
+    top: max(14px, env(safe-area-inset-top));
+    right: calc(max(8px, env(safe-area-inset-right)) + 52px);
+    font-size: 1.125rem;
+  }
+
+  .papan-balapan::before {
+    height: 68px;
+  }
+
+  .urutan {
+    left: max(12px, env(safe-area-inset-left));
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 64px);
+    font-size: 1.125rem;
+  }
+
+  .lindung {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 84px);
+  }
+
+  .bidang-geser {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .bidang-pacu {
+    padding-right: max(16px, env(safe-area-inset-right));
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .pacu {
+    width: 72px;
+    height: 72px;
+    font-size: 1rem;
+  }
+
+  .pagar-jarak {
+    --tepi: 12px;
+    top: max(16px, env(safe-area-inset-top));
+    left: calc(max(12px, env(safe-area-inset-left)) + var(--tepi));
+    right: calc(max(12px, env(safe-area-inset-right)) + 158px);
+  }
+
+  .tiang {
+    height: 10px;
+  }
+
+  .tiang span {
+    display: none;
+  }
+
+  .di-pagar .nomor {
+    top: -5px;
+  }
+
+  .di-pagar .nomor-pemain {
+    top: 14px;
+  }
+
+  .nomor {
+    width: 18px;
+    height: 18px;
+  }
+
+  .nomor-pemain {
+    width: 22px;
+    height: 22px;
+    font-size: 0.875rem;
+  }
+
+  .tombol-jeda {
+    top: max(4px, env(safe-area-inset-top));
+    right: max(8px, env(safe-area-inset-right));
+  }
+
+  .petunjuk {
+    left: max(12px, env(safe-area-inset-left));
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 100px);
+    padding: 4px 8px;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .layar-awal {
+    padding: 12px max(12px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .layar-awal h1 {
+    max-width: none;
+    font-size: clamp(1.5rem, 7.5vw, 2rem);
+  }
+
+  .layar-awal .pembuka {
+    margin: 4px 0 10px;
+  }
+
+  .layar-awal .terbaik {
+    margin: 6px 0 10px;
+  }
+
+  .tombol-utama {
+    font-size: 1rem;
+  }
+
+  .kertas-isi {
+    padding: 12px 16px 0;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .kertas-isi p {
+    margin-top: 8px;
+  }
+
+  /* Tombolnya pindah ke pojok atas, supaya isinya mendapat ruang. */
+  .kertas .tombol-biasa {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    margin: 0;
+  }
+
+  .kertas-isi {
+    padding-bottom: 12px;
+  }
+
+  .kertas-isi h2 {
+    min-height: 32px;
+    padding-right: 84px;
+    font-size: 1.25rem;
+    line-height: 1.5;
+  }
+
+  .panel {
+    left: max(12px, env(safe-area-inset-left));
+    max-width: calc(100vw - 24px);
+    padding: 12px;
+  }
+
+  .panel-jeda {
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .panel-jeda h2 {
+    margin-bottom: 8px;
+    font-size: 1.25rem;
+  }
+
+  /* Tingginya tidak cukup untuk bertumpuk, jadi daftar kuda pindah ke samping. */
+  .panel-hasil {
+    grid-template: auto 1fr / auto auto;
+    gap: 8px 16px;
+    width: auto;
+    max-height: calc(100dvh - 24px);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .urutan-akhir {
+    font-size: 1rem;
+  }
+
+  .waktu-akhir {
+    font-size: 1.75rem;
+  }
+
+  .banding {
+    max-width: 11rem;
+    font-size: 0.875rem;
+  }
+
+  .daftar {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .daftar li {
+    gap: 6px;
+    min-height: 25px;
+  }
+
+  .panel-hasil .tombol-utama {
+    align-self: end;
+  }
+}
+
+/* Area game di HP tegak hanya setinggi ini. Yang tersisa cukup yang penting. */
+@media (max-height: 259px) {
+  .layar-awal {
+    background: linear-gradient(90deg, rgb(220 229 227 / 0.94) 62%, rgb(220 229 227 / 0) 86%);
+  }
+
+  .layar-awal .pembuka {
+    display: none;
+  }
+
+  .layar-awal h1 {
+    margin-bottom: 10px;
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-height: 199px) {
+  .layar-awal .tombol-biasa {
+    padding-inline: 10px;
+  }
+
+  .petunjuk {
+    display: none;
+  }
+
+  .layar-awal h1 {
+    margin-bottom: 8px;
+    font-size: 1.25rem;
+  }
+
+  .layar-awal .terbaik {
+    margin: 8px 0 6px;
+    font-size: 0.875rem;
+  }
+
+  .panel-hasil {
+    row-gap: 4px;
+    max-height: calc(100dvh - 12px);
+  }
+
+  .banding {
+    line-height: 1.2;
+  }
+
+  .daftar li {
+    min-height: 23px;
+  }
+
+  /* Tidak muat. Kotak kuning dan huruf tebal sudah menandai barismu. */
+  .daftar .kata-kamu {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pacu {
+    transition: none;
+  }
+
+  .panel {
+    animation: none;
+  }
+}
+
+/* ---- Papan uji, hanya muncul bila alamatnya diberi ?uji ---- */
+.uji-info {
+  width: fit-content;
+  margin: 0 0 8px;
+  padding: 4px 8px;
+  border-radius: 3px;
+  background: var(--kabut);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.uji {
+  position: absolute;
+  top: 72px;
+  z-index: 1;
+}
+
+.uji select {
+  margin-right: 8px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--pinus);
+  color: var(--kabut);
+  font: inherit;
+}

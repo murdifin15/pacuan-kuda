@@ -1,0 +1,243 @@
+import { ACESFilmicToneMapping, MathUtils, Object3D, Scene, Vector3, WebGLRenderer } from "three";
+import type { KeadaanKuda } from "../balapan/kuda.ts";
+import { diTikungan, letakDi, RADIUS } from "../balapan/lintasan.ts";
+import type { Langkah } from "../suara/langkah.ts";
+import { Bangunan } from "./bangunan.ts";
+import { BULU } from "./bulu.ts";
+import { buatCahayaLangit, buatMatahari, sorotkan } from "./cahaya.ts";
+import { Joki, muatJoki } from "./joki.ts";
+import { buatGambarKain, buatGambarSeragam } from "./kain.ts";
+import { KameraBalap, type Pandangan } from "./kamera.ts";
+import { KUALITAS, tingkatUntuk, type Kualitas } from "./kualitas.ts";
+import { Kuda, muatKuda } from "./kuda.ts";
+import { Pagar } from "./pagar.ts";
+import { Pemandangan } from "./pemandangan.ts";
+import { buatTanah, RumputDekat, Teduhan } from "./tanah.ts";
+import { Uap } from "./uap.ts";
+
+/** Ukuran file dalam bita, diisi oleh vite.config.ts. */
+declare const UKURAN_KUDA: number;
+declare const UKURAN_JOKI: number;
+
+/** Sudut pandang selain kamera balapan: mata dan sasaran diukur dari kuda, +X kiri dan +Z depan. */
+export type SudutLain = readonly [mata: Vector3, sasaran: Vector3];
+
+type Peserta = { kuda: Kuda; joki: Joki; miring: number; serong: number };
+
+/** Seluruh dunia 3D. Menerima keadaan balapan, lalu menggambarnya. Tidak mengenal aturan main. */
+export class Panggung {
+  readonly penggambar: WebGLRenderer;
+  sudutLain: SudutLain | null = null;
+  readonly #dunia = new Scene();
+  readonly #kameraBalap = new KameraBalap();
+  readonly #matahari = buatMatahari();
+  readonly #pemandangan: Pemandangan;
+  readonly #pagar: Pagar;
+  readonly #bangunan: Bangunan;
+  readonly #rumput: RumputDekat;
+  readonly #teduhan: Teduhan;
+  readonly #uap: Uap;
+  readonly #peserta: Peserta[];
+  #kualitas: Kualitas = "seimbang";
+
+  static async siapkan(kanvas: HTMLCanvasElement, nomor: readonly number[], saatMaju: (bagian: number) => void): Promise<Panggung> {
+    const terunduh = { kuda: 0, joki: 0 };
+    const catat = (bagian: keyof typeof terunduh) => (bita: number) => {
+      terunduh[bagian] = bita;
+      saatMaju(Math.min(1, (terunduh.kuda + terunduh.joki) / (UKURAN_KUDA + UKURAN_JOKI)));
+    };
+    const [bahanKuda, bahanJoki, , alam] = await Promise.all([
+      muatKuda(catat("kuda")),
+      muatJoki(catat("joki")),
+      document.fonts.load("800 100px 'Archivo Variable'"),
+      buatAlam(), // dikerjakan sambil menunggu unduhan
+    ]);
+    await selaNafas();
+    const peserta = nomor.map((satu, i) => {
+      const kuda = new Kuda(bahanKuda, satu, buatGambarKain(satu), (i * 0.37) % 1);
+      const joki = new Joki(bahanJoki, kuda, buatGambarSeragam(satu));
+      kuda.wujud.rotation.order = "YXZ";
+      kuda.wujud.scale.setScalar(BULU[satu]?.ukuran ?? 1);
+      return { kuda, joki, miring: 0, serong: 0 };
+    });
+    await selaNafas();
+    return new Panggung(kanvas, peserta, alam);
+  }
+
+  private constructor(kanvas: HTMLCanvasElement, peserta: Peserta[], alam: Alam) {
+    this.#pemandangan = alam.pemandangan;
+    this.#pagar = alam.pagar;
+    this.#rumput = alam.rumput;
+    this.#bangunan = new Bangunan(); // papan nomornya memerlukan huruf yang sudah dimuat
+    this.#peserta = peserta;
+    this.#teduhan = new Teduhan(peserta.length);
+    this.#uap = new Uap(peserta.length);
+    this.penggambar = new WebGLRenderer({ canvas: kanvas, antialias: true, powerPreference: "high-performance" });
+    this.penggambar.debug.checkShaderErrors = import.meta.env.DEV; // memeriksanya memaksa browser menunggu
+    this.penggambar.toneMapping = ACESFilmicToneMapping;
+    const dunia = this.#dunia;
+    dunia.environment = buatCahayaLangit(this.penggambar);
+    dunia.environmentIntensity = 0.7;
+    dunia.fog = this.#pemandangan.kabut;
+    dunia.add(
+      this.#pemandangan.wujud, this.#matahari, this.#matahari.target, alam.tanah, this.#pagar.wujud,
+      this.#bangunan.wujud, this.#rumput.wujud, this.#teduhan.wujud, this.#uap.wujud,
+      ...peserta.map(({ kuda }) => kuda.wujud),
+    );
+    // Yang bergerak memperbarui letaknya sendiri. Benda lain diam, jadi cukup dihitung sekali.
+    dunia.updateMatrixWorld(true);
+    dunia.matrixWorldAutoUpdate = false;
+    this.sesuaikan();
+    addEventListener("resize", () => this.sesuaikan());
+  }
+
+  get kualitas(): Kualitas {
+    return this.#kualitas;
+  }
+
+  /** Menyiapkan bahan di belakang layar, supaya halaman tidak membeku saat pertama kali menggambar. */
+  async siapkanBahan(): Promise<void> {
+    await this.penggambar.compileAsync(this.#dunia, this.#kameraBalap.kamera);
+  }
+
+  /**
+   * Menggambar beberapa kali di belakang layar memuat, lalu mengukur lamanya dalam milidetik.
+   * Sekaligus pemanasan: kartu grafis menyiapkan semua bahan sekarang, bukan saat gerbang terbuka.
+   */
+  ukurBeban(keadaan: readonly KeadaanKuda[]): number {
+    const gl = this.penggambar.getContext();
+    const titik = new Uint8Array(4);
+    const lama: number[] = [];
+    this.pindah("balapan");
+    for (let i = 0; i < 9; i++) {
+      const mulai = performance.now();
+      this.gambar(1 / 60, 5, keadaan);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, titik); // menunggu kartu grafis benar-benar selesai
+      if (i >= 4) lama.push(performance.now() - mulai);
+    }
+    return Math.min(...lama); // yang tercepat, supaya gangguan sesaat dari program lain tidak ikut terhitung
+  }
+
+  set kualitas(nilai: Kualitas) {
+    this.#kualitas = nilai;
+    this.sesuaikan();
+  }
+
+  /** Menyesuaikan ukuran gambar dan bayangan dengan layar serta pilihan kualitas. */
+  sesuaikan(): void {
+    const { ketajaman, bayangan } = KUALITAS[this.#kualitas];
+    this.penggambar.setPixelRatio(Math.min(devicePixelRatio, ketajaman));
+    this.penggambar.setSize(innerWidth, innerHeight, false);
+    this.penggambar.shadowMap.enabled = bayangan > 0;
+    const { shadow } = this.#matahari;
+    this.#matahari.castShadow = bayangan > 0;
+    if (bayangan > 0 && shadow.mapSize.x !== bayangan) {
+      shadow.mapSize.set(bayangan, bayangan);
+      shadow.map?.dispose();
+      shadow.map = null;
+    }
+    this.#kameraBalap.ukuran(innerWidth, innerHeight);
+  }
+
+  /** Dipanggil saat kuda dipindahkan jauh atau pandangan berganti, supaya kamera tidak meluncur mengejarnya. */
+  pindah(pandangan: Pandangan): void {
+    this.#kameraBalap.pandangan = pandangan;
+    this.#uap.bersihkan();
+  }
+
+  /** `waktu` negatif berarti gerbang masih tertutup. Peserta pertama adalah pemain. */
+  gambar(dt: number, waktu: number, keadaan: readonly KeadaanKuda[]): void {
+    const pemain = keadaan[0]!;
+    const { kamera } = this.#kameraBalap;
+    this.#kameraBalap.perbarui(dt, { ...pemain, pacu: pemain.memacu ? 1 : 0, siap: waktu < 0 });
+    this.#peserta.forEach((satu, i) => this.#gambarKuda(dt, i, satu, keadaan[i], pemain));
+    this.#teduhan.wujud.instanceMatrix.needsUpdate = true;
+    this.#uap.perbarui(dt);
+
+    if (this.sudutLain) {
+      const { matrixWorld } = this.#peserta[0]!.kuda.wujud;
+      kamera.position.copy(v1.copy(this.sudutLain[0]).applyMatrix4(matrixWorld));
+      kamera.lookAt(v2.copy(this.sudutLain[1]).applyMatrix4(matrixWorld));
+      kamera.updateMatrixWorld();
+    }
+
+    const { bayangan, rumput } = KUALITAS[this.#kualitas];
+    const depan = letakDi(pemain.jarak + 5, pemain.geser);
+    sorotkan(this.#matahari, v1.set(depan.x, 0, depan.z));
+    this.#rumput.perbarui(v1, rumput);
+    this.#pagar.perbarui(kamera.position, bayangan > 0);
+    this.#bangunan.bukaGerbang(MathUtils.clamp(waktu / 0.35, 0, 1));
+    this.#bangunan.tampilkanGerbang(pemain.jarak < 100);
+    this.#bangunan.perbarui(dt);
+    this.#pemandangan.perbarui(kamera);
+    this.penggambar.render(this.#dunia, kamera);
+  }
+
+  /** Gerak kuda pemain yang ikut terdengar. */
+  get gerakPemain(): { langkah: Langkah; menghembus: boolean } {
+    return { langkah: this.#peserta[0]!.kuda.langkah, menghembus: this.#uap.menghembus(0) };
+  }
+
+  /** Kuda yang berada di antara kamera dan pemain disembunyikan, supaya pemain tidak kehilangan pandangan. */
+  #menghalangi(kuda: KeadaanKuda, pemain: KeadaanKuda): boolean {
+    if (kuda === pemain) return false;
+    const belakang = pemain.jarak - kuda.jarak;
+    // Dari samping, yang menutupi adalah kuda di jalur yang lebih dalam.
+    if (this.#kameraBalap.pandangan !== "balapan") return kuda.geser < pemain.geser && belakang > -7.5 && belakang < 3;
+    return belakang > 2 && belakang < 8 && Math.abs(kuda.geser - pemain.geser) < 0.95;
+  }
+
+  #gambarKuda(dt: number, ke: number, satu: Peserta, keadaan: KeadaanKuda | undefined, pemain: KeadaanKuda): void {
+    const { kuda, joki } = satu;
+    const { wujud } = kuda;
+    if (!keadaan) {
+      wujud.visible = false;
+      penanda.scale.setScalar(0);
+      penanda.updateMatrix();
+      this.#teduhan.wujud.setMatrixAt(ke, penanda.matrix);
+      return;
+    }
+    const { jarak, geser, laju, lajuGeser, memacu } = keadaan;
+    const { x, z, arah } = letakDi(jarak, geser);
+    // Badan miring ke dalam di tikungan, dan menghadap sedikit ke arah geserannya.
+    const tikungan = diTikungan(jarak) ? 0.45 * Math.atan(laju ** 2 / (9.8 * (RADIUS + geser))) : 0;
+    const serong = laju > 1 ? Math.atan2(lajuGeser, laju) : 0;
+    satu.miring = MathUtils.damp(satu.miring, -tikungan + serong * 0.35, 3, dt);
+    satu.serong = MathUtils.damp(satu.serong, -serong * 0.9, 8, dt);
+    wujud.position.set(x, 0, z);
+    wujud.rotation.set(0, arah + satu.serong, satu.miring);
+    wujud.visible = this.sudutLain !== null || (this.#kameraBalap.melihat(wujud.position) && !this.#menghalangi(keadaan, pemain));
+
+    penanda.position.set(x, 0.01, z);
+    penanda.rotation.y = arah + satu.serong;
+    penanda.scale.setScalar(1);
+    penanda.updateMatrix();
+    this.#teduhan.wujud.setMatrixAt(ke, penanda.matrix);
+    if (!wujud.visible) return;
+    kuda.pakaiTingkat(tingkatUntuk(wujud.position.distanceTo(this.#kameraBalap.kamera.position), this.#kualitas));
+    kuda.perbarui(dt, laju);
+    joki.perbarui(dt, laju, memacu ? 1 : 0);
+    this.#uap.hembuskan(ke, dt, kuda, keadaan, arah);
+  }
+}
+
+type Alam = Awaited<ReturnType<typeof buatAlam>>;
+
+/** Pemandangan, tanah, dan pagar. Dicicil, supaya persen di layar memuat tetap bergerak. */
+async function buatAlam() {
+  await selaNafas();
+  const pemandangan = new Pemandangan();
+  await selaNafas();
+  const tanah = buatTanah();
+  await selaNafas();
+  return { pemandangan, tanah, rumput: new RumputDekat(), pagar: new Pagar() };
+}
+
+/** Memberi browser kesempatan memperbarui halaman di antara dua pekerjaan berat. */
+function selaNafas(): Promise<void> {
+  return new Promise((lanjut) => setTimeout(lanjut));
+}
+
+const penanda = new Object3D();
+const v1 = new Vector3();
+const v2 = new Vector3();

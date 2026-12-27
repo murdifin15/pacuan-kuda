@@ -1,0 +1,3 @@
+# Unduhan asli berukuran besar. Yang di-commit hanya versi ringan di aset/olahan.
+aset/asli/*
+!aset/asli/.gitkeep

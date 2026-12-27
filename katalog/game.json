@@ -1,0 +1,13 @@
+{
+  "judul": "Pacuan Kuda",
+  "deskripsi": "Jadi joki dan atur tenaga kudamu sampai garis finis.",
+  "kategori": "arkade",
+  "sampul": "sampul.webp",
+  "rasio": "16:9",
+  "kontrol": {
+    "keyboard": "Panah kiri dan kanan untuk bergeser, tahan Spasi untuk memacu, P untuk jeda",
+    "sentuh": "Tombol kiri dan kanan untuk bergeser, tahan tombol Pacu untuk memacu"
+  },
+  "skor": { "urutan": "terendah", "satuan": "detik" },
+  "tanggalRilis": "2026-12-27"
+}

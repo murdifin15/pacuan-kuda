@@ -1,0 +1,112 @@
+# Tasks: Pacuan Kuda MVP
+
+Status: disetujui 27 Desember 2026. Tahap 1 sampai 9 selesai, dirilis 27 Desember 2026.
+
+Kerjakan berurutan. Centang setelah bagian "Selesai bila" terbukti, bukan setelah kodenya ditulis. Aturan ada di `PRD.md`, tampilan ada di `StyleGuide.md`.
+
+Commit dan push hanya bila diminta, karena push ke `main` langsung menayangkan web.
+
+## 0. Persiapan
+- [x] Bandingkan model kuda dan periksa lisensinya
+- [x] Pilih model dan arah permainan
+- [x] Tulis `PRD.md`, `StyleGuide.md`, dan `Tasks.md`
+- [x] Ketiga file disetujui
+
+## 1. Fondasi dan sambungan platform
+- [x] Siapkan proyek: Vite, TypeScript, Three.js, Vitest, dengan cache di drive D
+- [x] Buat `.gitignore` untuk `aset/asli/` dan hasil build
+- [x] Tampilkan kotak 3D sederhana yang berputar
+- [x] Buat `platform.ts`: kirim `siap` dan `selesai`, terima `mulai`
+- [x] Buat perintah yang menyalin hasil build ke `backend/games/pacuan-kuda/`
+- [x] Buat `game.json` dan sampul sementara
+
+**Selesai bila:** kotak 3D tampil di dalam Lapakgame lokal, di browser biasa, dan skor percobaan muncul di riwayat dengan satuan detik.
+
+## 2. Satu kuda berlari, lalu uji berat enam kuda
+- [x] Unduh Bay Horse dari vinish.dev ke `aset/asli/`, menggantikan Akhal-Teke
+- [x] Catat sumber, lisensi, dan tanggalnya di `aset/LISENSI.md`
+- [x] Periksa isi model: jumlah tulang, gambar permukaan, dan animasi
+- [x] Buat skrip pengolah: tiga tingkat kerincian, gambar diperkecil, dimampatkan
+- [x] Bandingkan hasilnya dengan aslinya, termasuk surai dan ekor
+- [x] Tampilkan kuda berlari di tempat dengan animasi gallop dan trot
+- [x] Cocokkan kecepatan langkah dengan laju tanah supaya kaki tidak tampak meluncur
+- [x] Tampilkan enam kuda sekaligus dan ukur di laptop: 144 gambar per detik
+- [x] **Pengguna:** coba di HP. Hasilnya lancar menurut pengguna, 27 Desember 2026. Angkanya belum dicatat, jadi diukur lagi setelah joki terpasang
+
+**Selesai bila:** enam kuda berlari minimal 30 gambar per detik di HP sungguhan, dan file kuda maksimal 4 MB. Bila tidak tercapai, berhenti dan putuskan bersama sebelum lanjut.
+
+## 3. Joki
+- [x] Unduh tubuh dasar Slim Man dari vinish.dev setelah diizinkan pengguna, lalu catat lisensinya
+- [x] Atur pose menunggang dan pasang pada punggung kuda
+- [x] Buat pelana, tali kekang, dan kain bernomor yang ikut bergerak dengan tubuh kuda
+- [x] Buat helm, kacamata, seragam, dan tali yang dipegang joki
+- [x] Buat versi ringan joki dan kurangi perintah gambar, dari 121 menjadi 73 untuk enam kuda
+- [x] Gerakkan joki mengikuti langkah kuda, dan lebih rendah saat memacu
+- [x] **Pengguna:** coba lagi di HP. Hasilnya lancar menurut pengguna, 27 Desember 2026, tanpa angka
+
+**Selesai bila:** dari kamera belakang dan samping, joki tampak menunggang, tidak melayang atau menembus kuda. Kelancaran di HP diukur ulang.
+
+## 4. Lintasan dan suasana
+- [x] Hitung bentuk oval 1.200 meter, lalu uji panjang dan jalur luarnya
+- [x] Buat rumput, pagar, tiang jarak, gerbang, dan garis finis
+- [x] Buat langit, kabut, bukit, pohon pinus, dan cahaya pagi
+- [x] Buat kamera yang mengikuti kuda di sisi lurus dan tikungan
+
+**Selesai bila:** kuda menyelesaikan satu putaran dengan sendirinya, dan suasananya sesuai StyleGuide bagian 5.
+
+## 5. Kendali dan stamina
+- [x] Buat aturan kecepatan dan stamina di `src/balapan/`, dengan angka di satu file
+- [x] Baca keyboard dan sentuhan, termasuk beberapa jari sekaligus
+- [x] Buat tombol geser dan tombol Pacu yang menampilkan stamina
+- [x] Buat uap napas yang mengikuti stamina
+- [x] Uji: memacu terus lebih lambat daripada mengatur tenaga, lelah pulih di 15, hasil sama di perangkat cepat dan lambat
+
+**Selesai bila:** semua uji lulus, dan satu putaran sendirian bisa dimainkan di laptop dan HP.
+
+## 6. Kuda lawan
+- [x] Buat lima lawan dengan tiga kebiasaan sesuai PRD 4.5
+- [x] Buat lawan bergeser, menyalip, dan tidak saling menembus
+- [x] Buat senggolan dan perlindungan di belakang kuda lain
+- [x] Beri warna bulu dan langkah yang berbeda
+- [x] Uji: aturan stamina sama untuk semua kuda, dan tidak ada yang menembus dalam sepuluh balapan simulasi
+- [x] Setel kesulitan dengan mencoba langsung
+
+**Selesai bila:** semua uji lulus, dan pengguna sudah mencoba serta merasa lawannya menantang tetapi bisa dikalahkan.
+
+## 7. Layar dan alur lengkap
+- [x] Buat layar memuat, mulai, cara main, dan kredit
+- [x] Buat "Bersiap" dan gerbang terbuka
+- [x] Buat pagar jarak, waktu, dan urutan
+- [x] Buat layar jeda, termasuk jeda otomatis saat pindah tab
+- [x] Buat layar hasil, lalu kirim skor sekali
+- [x] Buat pesan untuk model gagal dimuat dan browser tanpa WebGL 2
+
+**Selesai bila:** satu balapan berjalan dari awal sampai hasil lalu diulang, tanpa memuat ulang halaman, di dalam Lapakgame.
+
+## 8. Suara dan kualitas
+- [x] Buat derap, napas, angin, dan sorak, beserta tombol matikan suara
+- [x] Buat tiga pilihan grafis dan pemilihan otomatis
+- [x] Hormati pengaturan gerak dikurangi
+- [x] Periksa ukuran layar 320 x 180, HP tegak, HP mendatar, dan layar penuh
+- [x] Periksa pemakaian dengan keyboard saja dan kontras teks
+- [x] Dengarkan suaranya dan coba kelancarannya (pengguna menyatakan pas, tanpa angka ukur dari HP)
+
+**Selesai bila:** semua syarat kualitas di PRD bagian 9 terukur dan terpenuhi.
+
+## 9. Siap dipasang
+- [x] Buat sampul 1200 x 1200 dari dalam game
+- [x] Lengkapi `aset/LISENSI.md` dan sertakan di hasil jadi
+- [x] Perbarui `README.md`: cara menjalankan dan membuat hasil jadi
+- [x] Periksa keenam syarat di PRD bagian 10
+- [x] Coba di Chrome, Edge, dan Firefox
+- [x] Ubah `SUDAH_RILIS` di `alat/pasang.ts` menjadi `true`, karena sebelum itu hasil jadinya diabaikan git
+- [x] Isi `tanggalRilis`
+- [x] Tanya pengguna, lalu commit dan push
+
+**Selesai bila:** pengguna sudah memainkannya di laptop dan HP, dan memutuskan untuk merilis atau belum.
+
+## Setelah MVP
+- [ ] Uji Safari di perangkat Apple
+- [ ] Pilihan kuda dan warna seragam
+- [ ] Tingkat kesulitan
+- [ ] Lintasan dan suasana lain
