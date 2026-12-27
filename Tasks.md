@@ -134,6 +134,15 @@ Commit dan push hanya bila diminta, karena push ke `main` langsung menayangkan w
 
 **Selesai bila:** pengguna sudah melihat gambarnya dan setuju untuk ditayangkan.
 
+## 13. Layar awal yang lebih hidup
+- [x] Pindahkan judul ke dalam dunia 3D, di belakang kuda
+- [x] Buat tombol mulai dari kain pelana nomor 4, dan satukan tiga tombol lain
+- [x] Tampilkan para lawan di belakang kuda pemain
+- [x] Uji di laptop, HP, layar tegak, monitor, dan keyboard
+- [x] Tanya pengguna, lalu commit dan push
+
+**Selesai bila:** pengguna sudah melihat gambarnya dan setuju untuk ditayangkan.
+
 ## Setelah MVP
 - [ ] Uji Safari di perangkat Apple
 - [ ] Pilihan kuda dan warna seragam

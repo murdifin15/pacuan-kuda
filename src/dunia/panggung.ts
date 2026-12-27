@@ -7,6 +7,7 @@ import { BULU } from "./bulu.ts";
 import { buatCahayaLangit, buatMatahari, sorotkan } from "./cahaya.ts";
 import { Joki, muatJoki } from "./joki.ts";
 import { buatGambarKain, buatGambarSeragam } from "./kain.ts";
+import { JudulKabut } from "./judul.ts";
 import { KameraBalap, type Pandangan } from "./kamera.ts";
 import { ketajamanUntuk, KUALITAS, tingkatUntuk, type Kualitas } from "./kualitas.ts";
 import { Kuda, muatKuda } from "./kuda.ts";
@@ -40,6 +41,7 @@ export class Panggung {
   readonly #teduhan: Teduhan;
   readonly #uap: Uap;
   readonly #peserta: Peserta[];
+  #judul: JudulKabut | null = null;
   #kualitas: Kualitas = "seimbang";
 
   static async siapkan(kanvas: HTMLCanvasElement, nomor: readonly number[], saatMaju: (bagian: number) => void): Promise<Panggung> {
@@ -79,7 +81,6 @@ export class Panggung {
     this.penggambar.toneMapping = ACESFilmicToneMapping;
     const dunia = this.#dunia;
     dunia.environment = buatCahayaLangit(this.penggambar);
-    dunia.environmentIntensity = 0.7;
     dunia.fog = this.#pemandangan.kabut;
     dunia.add(
       this.#pemandangan.wujud, this.#matahari, this.#matahari.target, alam.tanah, this.#pagar.wujud,
@@ -95,6 +96,13 @@ export class Panggung {
 
   get kualitas(): Kualitas {
     return this.#kualitas;
+  }
+
+  /** Memindahkan judul dari halaman ke dalam dunia, di belakang kuda pemain. */
+  pasangJudul(kata: readonly HTMLElement[]): void {
+    this.#judul = new JudulKabut(kata);
+    this.#dunia.add(this.#judul.wujud);
+    this.#judul.tata(this.penggambar.getPixelRatio());
   }
 
   /** Menyiapkan bahan di belakang layar, supaya halaman tidak membeku saat pertama kali menggambar. */
@@ -139,11 +147,15 @@ export class Panggung {
       shadow.map = null;
     }
     this.#kameraBalap.ukuran(innerWidth, innerHeight);
+    this.#judul?.tata(this.penggambar.getPixelRatio());
   }
 
   /** Dipanggil saat kuda dipindahkan jauh atau pandangan berganti, supaya kamera tidak meluncur mengejarnya. */
   pindah(pandangan: Pandangan): void {
     this.#kameraBalap.pandangan = pandangan;
+    if (this.#judul) this.#judul.wujud.visible = pandangan === "mulai";
+    // Di layar mulai kudanya membelakangi matahari, jadi cahaya dari langit ditambah supaya wajahnya terbaca.
+    this.#dunia.environmentIntensity = pandangan === "mulai" ? 1.25 : 0.7;
     this.#uap.bersihkan();
   }
 

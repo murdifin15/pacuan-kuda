@@ -9,7 +9,7 @@ export type Pandangan = "mulai" | "balapan" | "hasil";
 
 /** Letak kamera dan titik yang dilihat, diukur dari kuda: ke depan, ke luar, dan ke atas. */
 const DARI_SAMPING = {
-  mulai: { mata: [2.6, -3.9, 1.55], lihat: [0.15, 0, 1.3] },
+  mulai: { mata: [2.45, -3.85, 1.25], lihat: [0.1, 0, 1.24] },
   hasil: { mata: [4.6, -4.4, 1.9], lihat: [0.1, 0, 1.25] },
 } as const;
 
@@ -56,12 +56,12 @@ export class KameraBalap {
     this.#aturLebar(38);
   }
 
-  /** Tulisan menempati sisi kiri, atau sisi bawah di layar tegak. Kudanya digeser ke bagian yang kosong. */
+  /** Tombol menempati sisi kiri, atau sisi bawah di layar tegak. Kudanya digeser ke bagian yang kosong. */
   #pusatkan(): void {
     const { innerWidth: lebar, innerHeight: tinggi } = window;
     if (this.#modus === "balapan") this.kamera.clearViewOffset();
     else if (lebar > tinggi) this.kamera.setViewOffset(lebar, tinggi, -0.2 * lebar, 0, lebar, tinggi);
-    else this.kamera.setViewOffset(lebar, tinggi, 0, (this.#modus === "hasil" ? 0.24 : 0.2) * tinggi, lebar, tinggi);
+    else this.kamera.setViewOffset(lebar, tinggi, 0, (this.#modus === "hasil" ? 0.24 : 0.1) * tinggi, lebar, tinggi);
   }
 
   perbarui(dt: number, sasaran: Sasaran): void {

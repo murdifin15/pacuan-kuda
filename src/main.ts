@@ -27,6 +27,8 @@ const param = new URLSearchParams(location.search);
 const NOMOR = [4, 1, 2, 3, 5, 6].slice(0, Number(param.get("kuda") ?? 6));
 const PETAK = NOMOR.map((nomor) => GESER_GERBANG[nomor - 1]!);
 const DARI = Number(param.get("dari") ?? 0); // untuk menguji satu bagian lintasan saja
+/** Jarak dan geser tiap kuda di layar mulai, urutannya sama dengan NOMOR. */
+const LETAK_MODEL = [[60, 4], [62.7, 12.2], [48.3, 12], [66.4, 12.6], [51.4, 11.2], [58.8, 10.8]] as const;
 const JEDA_HASIL = 1.3; // detik setelah garis finis, supaya pemain sempat melihat kudanya lewat
 
 let waktuTerbaik: number | null = null;
@@ -44,6 +46,7 @@ const pengaturan: Pengaturan = {
   pilihBisu: (bisu) => (suara.bisu = bisu),
 };
 const awal = new LayarAwal(pengaturan);
+layar.before(awal.judul);
 layar.append(awal.wujud);
 kirimSiap(({ skorTerbaik }) => {
   waktuTerbaik = skorTerbaik;
@@ -111,8 +114,9 @@ function jalankan(panggung: Panggung): void {
   let pertama = true;
   let pengawas = new PengawasKelancaran();
 
-  // Di layar mulai hanya ada kuda pemain, berdiri di rumput dengan bukit di belakangnya.
-  const model = [{ ...kudaBaru(4), jarak: 60 }];
+  // Di layar mulai kuda pemain berdiri paling depan, dan para lawan menunggu di belakangnya.
+  const model = LETAK_MODEL.slice(0, NOMOR.length).map(([jarak, geser]) => ({ ...kudaBaru(geser), jarak }));
+  panggung.pasangJudul(awal.kata);
   panggung.pindah("mulai");
   awal.siap(mulai);
 
@@ -140,7 +144,7 @@ function jalankan(panggung: Panggung): void {
       balapan.waktu = 0;
       for (const kuda of balapan.kuda) Object.assign(kuda, { jarak: DARI - (kuda.geser % 3) * 2, laju: 16, stamina: Number(param.get("stamina") ?? 100) });
     }
-    awal.wujud.hidden = true;
+    awal.sembunyikan();
     layarHasil.sembunyikan();
     papan.mulaiUlang(pertama);
     suara.mulaiUlang();

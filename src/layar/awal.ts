@@ -10,8 +10,19 @@ export class LayarAwal {
   readonly #kabar = unsur("p", { class: "kabar", role: "status" });
   /** Disembunyikan dari pembaca layar, supaya tidak dibacakan setiap satu persen. */
   readonly #persen = unsur("span", { "aria-hidden": "true" });
-  readonly #tombol = unsur("button", { class: "tombol-utama", type: "button" }, "Mulai balapan");
-  readonly #terbaik = unsur("p", { class: "terbaik" }, "Belum ada waktu terbaik");
+  readonly #ajakan = unsur("span", { class: "ajakan" });
+  readonly #terbaik = unsur("span", { class: "terbaik" }, "1.200 meter, lima lawan");
+  /** Tombolnya kain pelana, sama dengan yang dipakai kuda pemain. */
+  readonly #tombol = unsur(
+    "button",
+    { class: "tombol-utama tombol-kain", type: "button" },
+    unsur("span", { class: "angka-kain", "aria-hidden": "true" }, "4"),
+    this.#ajakan,
+    this.#terbaik,
+  );
+  readonly kata = ["Pacuan", "Kuda"].map((satu) => unsur("span", {}, satu));
+  /** Di luar #layar, karena ukurannya mengikuti lebar layar. Setelah siap, digantikan judul di dunia 3D. */
+  readonly judul = unsur("h1", { class: "judul-game" }, this.kata[0]!, " ", this.kata[1]!);
   /** Kemajuan memuat memakai pagar jarak yang sama dengan balapan: kuda nomor 4 berlari sampai siap. */
   readonly #kemajuan = new PagarJarak([4]);
   readonly #bawah: HTMLElement;
@@ -23,18 +34,14 @@ export class LayarAwal {
       tombol.addEventListener("click", () => bukaKertas(tulisan, isi()));
       return tombol;
     };
-    this.#bawah = unsur("div", { class: "baris" }, tautan("Cara main", CARA_MAIN), tombolPengaturan(pengaturan), tautan("Kredit", KREDIT));
+    this.#bawah = unsur("div", { class: "pilihan-awal" }, tautan("Cara main", CARA_MAIN), tombolPengaturan(pengaturan), tautan("Kredit", KREDIT));
     this.#tombol.addEventListener("click", () => this.#saatTekan());
     this.wujud = unsur(
       "main",
       { class: "layar-awal" },
-      unsur("h1", {}, "Pacuan Kuda"),
-      unsur("p", { class: "pembuka" }, "Atur tenaga kudamu sampai garis finis."),
       this.#kabar,
       this.#kemajuan.wujud,
-      this.#tombol,
-      this.#terbaik,
-      this.#bawah,
+      unsur("div", { class: "mulai" }, this.#tombol, this.#bawah),
       unsur("p", { class: "miringkan" }, "Miringkan HP untuk pandangan lebih luas"),
     );
     this.memuat(0);
@@ -53,9 +60,13 @@ export class LayarAwal {
     this.#kabar.textContent = "";
     this.#tampilkan(false);
     this.#tombol.hidden = false;
-    this.#tombol.textContent = "Mulai balapan";
+    this.#ajakan.textContent = "Mulai balapan";
     this.#saatTekan = saatMulai;
+    this.judul.classList.add("di-dunia");
+    // Spasi atau Enter langsung memulai. Garis fokusnya baru terlihat setelah keyboard dipakai.
+    this.#tombol.classList.add("tanpa-garis");
     this.#tombol.focus({ preventScroll: true });
+    addEventListener("keydown", () => this.#tombol.classList.remove("tanpa-garis"), { once: true });
   }
 
   /** `ulangi` kosong berarti tidak ada gunanya mencoba lagi, misalnya browser terlalu lama. */
@@ -63,12 +74,17 @@ export class LayarAwal {
     this.#kabar.textContent = pesan;
     this.#tampilkan(true);
     this.#tombol.hidden = !ulangi;
-    this.#tombol.textContent = "Coba lagi";
+    this.#ajakan.textContent = "Coba lagi";
     if (ulangi) this.#saatTekan = ulangi;
   }
 
   set terbaik(detik: number | null) {
-    this.#terbaik.textContent = detik === null ? "Belum ada waktu terbaik" : `Terbaik ${tulisDetik(detik)} detik`;
+    if (detik !== null) this.#terbaik.textContent = `Terbaikmu ${tulisDetik(detik)} detik`;
+  }
+
+  sembunyikan(): void {
+    this.wujud.hidden = true;
+    this.judul.hidden = true;
   }
 
   #tampilkan(kabar: boolean): void {

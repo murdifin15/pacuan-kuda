@@ -54,7 +54,8 @@ Pemain memakai nomor 4 karena kuning paling mudah ditemukan di antara rumput hij
 
 | Peran | Tebal | Lebar | Layar kecil | Layar besar |
 |---|---|---|---|---|
-| Judul game | 800 | 125% | 32px | 64px |
+| Judul game | 800 | 125% | Selebar layar, paling tinggi 25% layar | Sama |
+| Tombol mulai | 800 | 125% | 19px | 26px |
 | Waktu di hasil | 800 | 125% | 40px | 72px |
 | Waktu saat balapan | 700 | 125% | 18px | 28px |
 | Nomor kuda | 800 | 125% | 14px | 18px |
@@ -73,20 +74,24 @@ Teks rata kiri. Jarak: 4, 8, 12, 16, 24, 32, 48px. Tepi layar 12px di layar keci
 
 ### Layar mulai
 
-Kuda pemain dilihat dari samping depan, bernapas, dengan bukit berkabut di belakang. Tulisan di sisi kiri, kuda di sisi kanan. Di layar tegak, kuda di atas dan tulisan di bawah. Saat memuat, nomor 4 bergerak di pagar jarak sebagai penanda kemajuan. Grafis dan suara berada di lembar Pengaturan, karena empat tombol tidak muat di layar kecil. Lembar yang sama bisa dibuka saat jeda.
+**Judulnya berdiri di dalam kabut, di belakang kuda.** Tulisan "Pacuan Kuda" selebar layar menjadi bagian dari dunia 3D, sehingga telinga kuda dan helm joki menutupi sebagian hurufnya. Kuda pemain berdiri di kanan dan bernapas. Para lawan menunggu di dekat pagar di belakangnya. Tidak ada selubung di belakang tombol, karena tiap tombol sudah punya alas sendiri.
+
+Tombol mulai adalah kain pelana nomor 4, sama dengan yang dipakai kuda pemain. Baris kecilnya berisi jarak dan jumlah lawan, lalu diganti waktu terbaik setelah pemain punya catatan. Cara main, Pengaturan, dan Kredit menjadi satu papan selebar tombol mulai.
+
+Di layar tegak, judulnya dua baris di atas, kuda di tengah, dan tombol di bawah. Saat memuat, layar tertutup Kabut dan nomor 4 bergerak di pagar jarak sebagai penanda kemajuan. Setelah siap, kabutnya menyingkir. Lembar Pengaturan juga bisa dibuka saat jeda.
 
 ```
 +----------------------------------------------------+
-|                                        ^  ^        |
-|  Pacuan Kuda                 bukit   ^^^^^^^^      |
-|                                       ,--.         |
-|  Atur tenaga kudamu sampai      ~~~  /  o \__      |
-|  garis finis.                 (uap) `--.     \___  |
-|                                         |  [4]   | |
-|  [ Mulai balapan ]                      |  ____  | |
-|  Terbaik 71,84 detik                    | |    | | |
-|                                                    |
-|  [ Cara main ]  [ Pengaturan ]  [ Kredit ]         |
+|  Pacuan  Kuda      (selebar layar, dalam kabut)    |
+|                          ^        (helm)           |
+|   lawan        lawan    / \____    |    lawan      |
+|   [1]           [6]    / o   ___\__|_    [5]       |
+|                       `--'  |   [4]  \             |
+|  +--------------------+     |  ____  |             |
+|  | 4  Mulai balapan   |     | |    | |             |
+|  |    1.200 meter     |                            |
+|  +--------------------+                            |
+|  [ Cara main | Pengaturan | Kredit ]               |
 +----------------------------------------------------+
 ```
 
@@ -167,7 +172,7 @@ Di layar kecil, daftar kuda bisa digulir, sedangkan tombol "Balapan lagi" selalu
 
 ## 6. Komponen
 
-**Tombol utama.** Latar Kuning pelana, teks Pinus 700, sudut 8px. Satu per layar.
+**Tombol utama.** Latar Kuning pelana, teks Pinus 700, sudut 8px. Satu per layar. Di layar mulai berbentuk kain pelana: angka 4, garis jahitan Pinus 2px, dan sudut bawah yang membulat.
 
 **Tombol biasa.** Latar Pinus, teks Kabut.
 
@@ -179,7 +184,7 @@ Di layar kecil, daftar kuda bisa digulir, sedangkan tombol "Balapan lagi" selalu
 
 **Lembar Pengaturan.** Satu kotak centang Suara dan tiga pilihan Grafis dengan keterangan singkat. Perubahan langsung berlaku, tanpa tombol simpan. Di layar kecil tombol Tutup pindah ke pojok kanan atas.
 
-**Fokus keyboard.** Garis luar 3px berjarak 3px. Pinus di atas Kabut, Kabut di atas Pinus.
+**Fokus keyboard.** Garis luar 3px berjarak 3px. Pinus di atas Kabut, Kabut di atas Pinus. Tombol mulai langsung terpilih, tetapi garisnya baru muncul setelah keyboard dipakai.
 
 **Pembaca layar.** Urutan finis dan waktu dibacakan saat hasil muncul. Tampilan 3D diberi keterangan singkat.
 
@@ -187,8 +192,9 @@ Di layar kecil, daftar kuda bisa digulir, sedangkan tombol "Balapan lagi" selalu
 
 - **Satu momen istimewa:** gerbang terbuka. Kuda menghentak dan kamera tertarik ke posisi balapan dalam 1,2 detik.
 - Uap napas, rumput terlempar, dan ayunan joki selalu mengikuti keadaan kuda, bukan hiasan acak.
+- Kabut di layar mulai menyingkir dalam 900ms setelah kuda siap.
 - Tombol berubah dalam 100ms. Panel hasil muncul dalam 200ms.
-- Bila perangkat meminta gerak dikurangi: getaran kamera, perubahan sudut pandang, dan tarikan kamera di awal dimatikan. Balapannya tetap sama.
+- Bila perangkat meminta gerak dikurangi: getaran kamera, perubahan sudut pandang, tarikan kamera di awal, dan peralihan kabut dimatikan. Balapannya tetap sama.
 
 ## 8. Sampul
 
@@ -201,12 +207,12 @@ Santai, singkat, memakai "kamu". Satu tindakan memakai satu nama di semua tempat
 | Situasi | Teks |
 |---|---|
 | Memuat | Menyiapkan kuda, 42% |
-| Kalimat pembuka | Atur tenaga kudamu sampai garis finis. |
 | Tombol mulai | Mulai balapan |
 | Cara main, keyboard | Panah kiri dan kanan untuk bergeser. Tahan Spasi untuk memacu. |
 | Cara main, sentuhan | Tombol kiri dan kanan untuk bergeser. Tahan Pacu untuk memacu. |
 | Petunjuk tenaga | Memacu menguras tenaga. Berlari di belakang kuda lain menghematnya. |
-| Belum ada skor | Belum ada waktu terbaik |
+| Tombol mulai, belum ada skor | 1.200 meter, lima lawan |
+| Tombol mulai, sudah ada skor | Terbaikmu 71,84 detik |
 | Sebelum gerbang terbuka | Bersiap |
 | Urutan | Ke-3 |
 | Jeda | Balapan dijeda |
@@ -233,6 +239,7 @@ Rancangan pertama ditinjau ulang, dan bagian yang terlalu umum diganti:
 | Stadion siang hari dengan tribun penuh | Pagi berkabut di dataran tinggi | Tampilan game pacuan pada umumnya. Kabut juga lebih ringan untuk HP |
 | Batang stamina hijau-kuning-merah di pojok | Uap napas dan isi tombol Pacu | Batang seperti itu ada di semua game dan menarik mata dari kuda |
 | Peta kecil berbentuk oval | Pagar jarak dengan nomor kuda | Di HP peta kecil sulit dibaca, sedangkan jarak antarkuda lebih penting |
+| Judul kecil di atas panel kabut dengan tombol berjajar | Judul di dalam dunia, tombol kain pelana | Terlihat seperti halaman web dan menutupi separuh pemandangan |
 | Huruf miring dan ramping bergaya balap mobil | Angka lebar bergaya nomor kain pelana | Bentuknya berasal dari dunia pacuan kuda |
 
 ## 11. Yang sengaja dihindari
