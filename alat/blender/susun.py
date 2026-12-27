@@ -11,7 +11,7 @@ import perlengkapan as alat
 import warna
 from gerak import lari
 
-kotak, asal, tujuan = float(sys.argv[-3]), sys.argv[-2], sys.argv[-1]
+kotak, asal, tujuan = float(sys.argv[-3]), os.path.abspath(sys.argv[-2]), os.path.abspath(sys.argv[-1])
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=asal)
 for o in list(bpy.data.objects):

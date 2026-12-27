@@ -22,6 +22,10 @@ Lisensinya membolehkan dipakai, diubah, dan disebarkan, juga untuk keperluan kom
 
 Buatan sendiri dengan skrip di `alat/blender/`, tanpa model dari pihak lain: tubuh, surai, dan ekor kuda, pelana, kekang, kain bernomor, serta joki beserta topeng, helm, dan seragamnya. Lisensinya MIT, sama dengan kodenya. Karena kerangka Bay Horse ada di file yang sama, `kuda.glb` secara utuh tetap mengikuti CC BY 4.0.
 
+## Pohon pinus
+
+Buatan sendiri dengan `alat/blender/pinus.py`, tanpa gambar atau model dari pihak lain. Lisensinya MIT.
+
 ## Huruf: Archivo
 
 Hak cipta The Archivo Project Authors, lisensi [SIL Open Font License 1.1](https://openfontlicense.org), dipasang lewat paket `@fontsource-variable/archivo`.

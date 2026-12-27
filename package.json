@@ -14,6 +14,7 @@
     "build": "tsc && vite build",
     "pasang": "npm run build && node alat/pasang.ts",
     "olah-model": "node alat/olah-model.ts",
+    "olah-pinus": "node alat/olah-pinus.ts",
     "coba-hp": "npm run build && vite preview --host --port 5500 --strictPort"
   },
   "dependencies": {

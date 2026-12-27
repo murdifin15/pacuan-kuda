@@ -154,7 +154,7 @@ Di layar kecil, daftar kuda bisa digulir, sedangkan tombol "Balapan lagi" selalu
 | Langit | Biru keabuan di atas, melebur ke Kabut di cakrawala |
 | Kabut | Mulai terasa di 80 meter, hampir menutup di 350 meter |
 | Bukit | Tiga lapis bentuk sederhana, makin jauh makin pucat |
-| Pohon | Pinus, bergerombol di luar lintasan, tidak berjajar rapi |
+| Pohon | Pinus dataran tinggi: batang lurus berkulit jingga, tajuk bertingkat di bagian atas, dengan pinus muda di selanya. Bergerombol di luar lintasan, tidak berjajar rapi. Terkena cahaya matahari yang sama dengan kuda, dan bayangannya rebah panjang di rumput |
 | Lintasan | Rumput dengan bekas injakan di jalur dalam |
 | Pagar | Putih, dengan tiang jarak tiap 200 meter. Ini sumber bentuk pagar jarak di layar |
 | Penonton | Tidak ada di MVP. Hanya suara sorak dan beberapa bendera kain dekat finis |

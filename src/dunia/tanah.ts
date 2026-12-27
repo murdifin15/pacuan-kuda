@@ -11,12 +11,32 @@ import {
   MeshStandardMaterial,
   RepeatWrapping,
   SRGBColorSpace,
+  type Texture,
+  Vector2,
   Vector3,
 } from "three";
 import { geserDari, letakDi, LURUS, PAGAR_DALAM, PAGAR_LUAR, PANJANG, RADIUS } from "../balapan/lintasan.ts";
 import { buatAcak, gelombang, halus } from "../acak.ts";
 
 const UBIN = 6; // meter, ukuran satu gambar rumput
+
+/** Bayangan pohon di tanah, dari pinus.ts. Diisi belakangan, karena menunggu gambar pohonnya selesai diunduh. */
+export class TeduhPohon {
+  readonly nilai = { teduhPohon: { value: null as Texture | null }, luasTeduh: { value: new Vector2(1, 1) } };
+
+  isi(gambar: Texture, luas: { x: number; z: number }): void {
+    this.nilai.teduhPohon.value = gambar;
+    this.nilai.luasTeduh.value.set(luas.x, luas.z);
+  }
+}
+
+/** `letak` dalam meter. Di tempat teduh yang tersisa hanya cahaya langit, jadi warnanya sedikit kebiruan. */
+const SHADER_TEDUH = `
+  uniform sampler2D teduhPohon;
+  uniform vec2 luasTeduh;
+  vec3 kenaTeduh(vec2 letak) {
+    return mix(vec3(1.0), vec3(0.4, 0.47, 0.56), texture2D(teduhPohon, letak / luasTeduh * 0.5 + 0.5).a);
+  }`;
 
 /** Tinggi tanah. Datar di sekitar lintasan, lalu berbukit di luarnya. */
 export function tinggiTanah(x: number, z: number): number {
@@ -26,7 +46,7 @@ export function tinggiTanah(x: number, z: number): number {
 }
 
 /** Satu permukaan utuh: lapangan tengah, lintasan, dan bukit di luarnya. */
-export function buatTanah(): Mesh {
+export function buatTanah(teduh: TeduhPohon): Mesh {
   const DALAM = [-RADIUS, -72, -45, -24, -11, -4, PAGAR_DALAM];
   const JALUR = [PAGAR_DALAM, -0.7, 0.3, 1.2, 2.2, 3.6, 6, 9, 12, PAGAR_LUAR];
   const LUAR = [PAGAR_LUAR, 16, 21, 30, 40, 55, 75, 100, 135, 180, 240, 310, 390];
@@ -94,11 +114,13 @@ export function buatTanah(): Mesh {
   const bahan = new MeshStandardMaterial({ map: gambarRumput(), vertexColors: true, roughness: 1, envMapIntensity: 0.8 });
   // Gambar yang sama dibaca sekali lagi dalam ukuran besar, supaya ubinnya tidak tampak berulang.
   bahan.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
+    Object.assign(shader.uniforms, teduh.nilai);
+    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>\n${SHADER_TEDUH}`).replace(
       "#include <map_fragment>",
       `#include <map_fragment>
        vec3 lebar = texture2D(map, vMapUv.yx * 0.137).rgb;
-       diffuseColor.rgb *= 0.55 + lebar * vec3(3.4, 2.5, 6.0);`,
+       diffuseColor.rgb *= 0.55 + lebar * vec3(3.4, 2.5, 6.0);
+       diffuseColor.rgb *= kenaTeduh(vMapUv * ${UBIN.toFixed(1)});`,
     );
   };
   const tanah = new Mesh(bentuk, bahan);
@@ -152,7 +174,7 @@ export class RumputDekat {
   readonly wujud: InstancedMesh;
   readonly #pusat = { value: new Vector3() };
 
-  constructor() {
+  constructor(teduh: TeduhPohon) {
     const HELAI = 6;
     const acak = buatAcak(11);
     const posisi: number[] = [];
@@ -180,11 +202,12 @@ export class RumputDekat {
 
     const bahan = new MeshBasicMaterial({ vertexColors: true, side: 2 });
     bahan.onBeforeCompile = (shader) => {
-      shader.uniforms.pusat = this.#pusat;
+      Object.assign(shader.uniforms, teduh.nilai, { pusat: this.#pusat });
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", `#include <common>
           attribute vec4 benih;
-          uniform vec3 pusat;`)
+          uniform vec3 pusat;
+          ${SHADER_TEDUH}`)
         .replace("#include <project_vertex>", `
           float lebar = ${RumputDekat.LEBAR.toFixed(1)};
           vec2 relatif = mod(benih.xy * lebar - pusat.xz, lebar) - lebar * 0.5;
@@ -198,6 +221,7 @@ export class RumputDekat {
           float putar = benih.w * 6.283;
           vec2 datar = mat2(cos(putar), sin(putar), -sin(putar), cos(putar)) * transformed.xz * mix(0.9, 1.7, luar);
           vec4 mvPosition = viewMatrix * vec4(akar.x + datar.x, transformed.y * tinggi, akar.y + datar.y, 1.0);
+          vColor.rgb *= kenaTeduh(akar);
           gl_Position = projectionMatrix * mvPosition;`);
     };
     this.wujud = new InstancedMesh(bentuk, bahan, RumputDekat.TERBANYAK);

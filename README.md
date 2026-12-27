@@ -20,6 +20,7 @@ Buka http://localhost:5500. Tambahkan `?uji` untuk melihat angka kelancaran, `ku
 | `npm run dev` | Mencoba game sendirian, perubahan kode langsung terlihat |
 | `npm run coba-hp` | Membuat hasil jadi dan menyajikannya, supaya bisa dibuka dari HP di Wi-Fi yang sama |
 | `npm run olah-model` | Membuat ulang versi ringan kuda dan joki dari hasil Blender di `aset/asli/mentah/` |
+| `npm run olah-pinus` | Membuat ulang gambar pohon dari potret Blender di `aset/asli/mentah/` |
 | `npm run cek` | Memeriksa tipe TypeScript |
 | `npm test` | Menjalankan pengujian |
 | `npm run pasang` | Membuat hasil jadi, lalu menyalinnya ke `backend/games/pacuan-kuda/` |
@@ -45,6 +46,13 @@ blender -b aset/asli/kuda-baru.blend -P alat/blender/ekspor.py -- aset/asli/ment
 npm run olah-model
 ```
 
+Pohon pinusnya ditumbuhkan dan dipotret dari delapan arah oleh skrip lain, sekitar 10 menit:
+
+```sh
+blender -b --factory-startup -P alat/blender/pinus.py -- aset/asli/mentah
+npm run olah-pinus
+```
+
 | Yang ingin diubah | File |
 |---|---|
 | Bentuk badan, surai, ekor | `badan_kuda.py` |
@@ -52,6 +60,8 @@ npm run olah-model
 | Pelana dan kekang | `perlengkapan.py` |
 | Gerakan lari | `gerak.py` |
 | Warna bulu kuda pemain | `warna.py` |
+| Bentuk pohon pinus | `pinus.py` |
+| Letak, cahaya, dan bayangan pohon | `src/dunia/pinus.ts`, tanpa Blender |
 | Warna bulu lawan, corak seragam, corak helm | `bulu.ts`, `kain.ts`, `helm.ts` di `src/dunia/`, tanpa Blender |
 
 ## Lisensi

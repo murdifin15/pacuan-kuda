@@ -13,7 +13,7 @@ import badan_joki as aj
 import perlengkapan as alat
 import warna
 
-TUJUAN = sys.argv[-1]
+TUJUAN = os.path.abspath(sys.argv[-1])
 sc = bpy.context.scene
 kuda, rj = bpy.data.objects["Armature"], bpy.data.objects["RangkaJoki"]
 for r in (kuda, rj):

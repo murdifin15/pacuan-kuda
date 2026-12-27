@@ -125,6 +125,15 @@ Commit dan push hanya bila diminta, karena push ke `main` langsung menayangkan w
 
 **Selesai bila:** pengguna sudah melihat gambar balapannya dan setuju untuk ditayangkan.
 
+## 12. Pohon yang lebih nyata
+- [x] Tumbuhkan empat pinus 3D dengan Blender, lalu potret dari delapan arah
+- [x] Sinari pohonnya dengan matahari game, dan beri bayangan di tanah
+- [x] Bandingkan kelancaran dan waktu memuatnya dengan pohon lama
+- [x] Perbarui sampul dan catatan lisensi
+- [x] Tanya pengguna, lalu commit dan push
+
+**Selesai bila:** pengguna sudah melihat gambarnya dan setuju untuk ditayangkan.
+
 ## Setelah MVP
 - [ ] Uji Safari di perangkat Apple
 - [ ] Pilihan kuda dan warna seragam

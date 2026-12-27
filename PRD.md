@@ -128,7 +128,8 @@ Syarat: gratis, boleh dipakai di web publik, **dan** boleh disebarkan ulang di G
 | Kerangka dan gerak kuda | [Bay Horse oleh vinish.dev](https://vinish.dev/free-3d-models/premium-farm-animals-and-pets) | CC BY 4.0 | Cantumkan pembuat, alamat webnya, lisensi, dan keterangan "diubah" |
 | Tubuh kuda dan joki | Dibuat sendiri dengan Blender | Milik proyek | Tidak ada |
 | Helm, pelana, tali kekang, kain nomor, gerbang, pagar | Dibuat sendiri dengan kode | Milik proyek | Tidak ada |
-| Langit, rumput, bukit, pohon, bendera | Dibuat sendiri dengan kode | Milik proyek | Tidak ada |
+| Pohon pinus | Dibuat sendiri dengan Blender | Milik proyek | Tidak ada |
+| Langit, rumput, bukit, bendera | Dibuat sendiri dengan kode | Milik proyek | Tidak ada |
 
 - Layar mulai punya bagian "Kredit". Alamat web ditulis sebagai teks biasa, karena iframe platform tidak mengizinkan membuka tab baru.
 - `aset/LISENSI.md` mencatat setiap bahan: sumber, pembuat, lisensi, tanggal diambil, dan apa yang diubah. Salinannya ikut di hasil jadi.
@@ -227,9 +228,10 @@ Hasil ukur tahap 8 dan 9, 27 Desember 2026, di laptop pengembangan:
 | Laptop, enam kuda baru | Hemat 95 sampai 98, Seimbang 75 sampai 79, Tinggi 68 sampai 72 gambar per detik. Versi lama diukur bergantian: 95 sampai 100, 73 sampai 78, dan 68 sampai 69 |
 | Tiruan HP, prosesor diperlambat 6 kali, Hemat | 26 sampai 30 gambar per detik saat laptop sedang sibuk. Tepat di batas, jadi perlu diukur di HP sungguhan |
 | Tiruan HP yang sama, kuda baru | 24 sampai 31 gambar per detik, versi lama 19 sampai 26 bila diukur bergantian. Memuat 10 sampai 12 detik, sama dengan versi lama |
+| Pohon pinus baru, diukur bergantian dengan pohon lama | Tiruan HP 25 sampai 29 gambar per detik, pohon lama 28. Laptop pilihan Seimbang 70 sampai 87, pohon lama 87 sampai 93. Waktu memuat tidak bertambah |
 | Satu balapan penuh di Chrome 159, Edge 159, dan Firefox 162 | Berhasil, 97 sampai 132 gambar per detik di laptop |
 | Seimbang di 1920 x 1080 dan 2560 x 1440 | 60 sampai 63 gambar per detik, sebelumnya 48 dan 30 |
-| Seluruh file game | 2,07 MB, model kuda 0,75 MB dan joki 0,4 MB |
+| Seluruh file game | 3,00 MB. Kuda 0,75 MB, joki 0,4 MB, dan pohon 0,9 MB |
 | Kontras teks terendah | 5,0:1 |
 | Target sentuh di 320 x 180 | Semua minimal 44 x 44px |
 

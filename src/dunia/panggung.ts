@@ -12,12 +12,14 @@ import { ketajamanUntuk, KUALITAS, tingkatUntuk, type Kualitas } from "./kualita
 import { Kuda, muatKuda } from "./kuda.ts";
 import { Pagar } from "./pagar.ts";
 import { Pemandangan } from "./pemandangan.ts";
-import { buatTanah, RumputDekat, Teduhan } from "./tanah.ts";
+import { type GambarPinus, gambarTeduhPinus, LUAS_TEDUH, muatPinus } from "./pinus.ts";
+import { buatTanah, RumputDekat, Teduhan, TeduhPohon } from "./tanah.ts";
 import { Uap } from "./uap.ts";
 
 /** Ukuran file dalam bita, diisi oleh vite.config.ts. */
 declare const UKURAN_KUDA: number;
 declare const UKURAN_JOKI: number;
+declare const UKURAN_PINUS: number;
 
 /** Sudut pandang selain kamera balapan: mata dan sasaran diukur dari kuda, +X kiri dan +Z depan. */
 export type SudutLain = readonly [mata: Vector3, sasaran: Vector3];
@@ -41,16 +43,16 @@ export class Panggung {
   #kualitas: Kualitas = "seimbang";
 
   static async siapkan(kanvas: HTMLCanvasElement, nomor: readonly number[], saatMaju: (bagian: number) => void): Promise<Panggung> {
-    const terunduh = { kuda: 0, joki: 0 };
+    const terunduh = { kuda: 0, joki: 0, pinus: 0 };
     const catat = (bagian: keyof typeof terunduh) => (bita: number) => {
       terunduh[bagian] = bita;
-      saatMaju(Math.min(1, (terunduh.kuda + terunduh.joki) / (UKURAN_KUDA + UKURAN_JOKI)));
+      saatMaju(Math.min(1, (terunduh.kuda + terunduh.joki + terunduh.pinus) / (UKURAN_KUDA + UKURAN_JOKI + UKURAN_PINUS)));
     };
     const [bahanKuda, bahanJoki, , alam] = await Promise.all([
       muatKuda(catat("kuda")),
       muatJoki(catat("joki")),
       document.fonts.load("800 100px 'Archivo Variable'"),
-      buatAlam(), // dikerjakan sambil menunggu unduhan
+      buatAlam(muatPinus(catat("pinus"))), // tanahnya dibuat sambil menunggu unduhan
     ]);
     await selaNafas();
     const peserta = nomor.map((satu, i) => {
@@ -224,13 +226,16 @@ export class Panggung {
 type Alam = Awaited<ReturnType<typeof buatAlam>>;
 
 /** Pemandangan, tanah, dan pagar. Dicicil, supaya persen di layar memuat tetap bergerak. */
-async function buatAlam() {
+async function buatAlam(pinus: Promise<GambarPinus>) {
   await selaNafas();
-  const pemandangan = new Pemandangan();
+  const teduh = new TeduhPohon();
+  const tanah = buatTanah(teduh);
   await selaNafas();
-  const tanah = buatTanah();
+  const gambarPinus = await pinus;
+  teduh.isi(gambarTeduhPinus(gambarPinus), LUAS_TEDUH);
   await selaNafas();
-  return { pemandangan, tanah, rumput: new RumputDekat(), pagar: new Pagar() };
+  const pemandangan = new Pemandangan(gambarPinus);
+  return { pemandangan, tanah, rumput: new RumputDekat(teduh), pagar: new Pagar() };
 }
 
 /** Memberi browser kesempatan memperbarui halaman di antara dua pekerjaan berat. */
