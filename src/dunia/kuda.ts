@@ -49,6 +49,8 @@ export class Kuda {
   readonly #kebalikan = new Matrix4();
   readonly #letakAwal = new Map<string, Vector3>();
   tingkat: Tingkat = "dekat";
+  /** Keringatnya: 0 kering, 1 basah. */
+  readonly basah: { value: number };
 
   readonly #irama: number;
 
@@ -56,7 +58,7 @@ export class Kuda {
   constructor({ model, animasi }: BahanKuda, nomor: number, gambarKain: Texture, awalLangkah = 0) {
     const tubuh = clone(model);
     const bulu = BULU[nomor];
-    if (bulu) warnaiBulu(tubuh, bulu);
+    this.basah = warnaiBulu(tubuh, bulu);
     this.#irama = bulu?.irama ?? 1;
     satukanTulang(tubuh);
     this.#tubuh = tubuh;

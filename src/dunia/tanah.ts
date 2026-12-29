@@ -17,6 +17,7 @@ import {
 } from "three";
 import { geserDari, letakDi, LURUS, PAGAR_DALAM, PAGAR_LUAR, PANJANG, RADIUS } from "../balapan/lintasan.ts";
 import { buatAcak, gelombang, halus } from "../acak.ts";
+import { SHADER_ANGIN, waktuAngin } from "./angin.ts";
 
 const UBIN = 6; // meter, ukuran satu gambar rumput
 
@@ -114,13 +115,15 @@ export function buatTanah(teduh: TeduhPohon): Mesh {
   const bahan = new MeshStandardMaterial({ map: gambarRumput(), vertexColors: true, roughness: 1, envMapIntensity: 0.8 });
   // Gambar yang sama dibaca sekali lagi dalam ukuran besar, supaya ubinnya tidak tampak berulang.
   bahan.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, teduh.nilai);
-    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>\n${SHADER_TEDUH}`).replace(
+    Object.assign(shader.uniforms, teduh.nilai, { waktuAngin });
+    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>\n${SHADER_TEDUH}\n${SHADER_ANGIN}`).replace(
       "#include <map_fragment>",
       `#include <map_fragment>
        vec3 lebar = texture2D(map, vMapUv.yx * 0.137).rgb;
        diffuseColor.rgb *= 0.55 + lebar * vec3(3.4, 2.5, 6.0);
-       diffuseColor.rgb *= kenaTeduh(vMapUv * ${UBIN.toFixed(1)});`,
+       vec2 diTanah = vMapUv * ${UBIN.toFixed(1)};
+       diffuseColor.rgb *= kenaTeduh(diTanah);
+       diffuseColor.rgb *= 0.96 + 0.09 * tiupan(diTanah); // rumput yang rebah tertiup tampak lebih terang`,
     );
   };
   const tanah = new Mesh(bentuk, bahan);
@@ -202,12 +205,13 @@ export class RumputDekat {
 
     const bahan = new MeshBasicMaterial({ vertexColors: true, side: 2 });
     bahan.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, teduh.nilai, { pusat: this.#pusat });
+      Object.assign(shader.uniforms, teduh.nilai, { pusat: this.#pusat, waktuAngin });
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", `#include <common>
           attribute vec4 benih;
           uniform vec3 pusat;
-          ${SHADER_TEDUH}`)
+          ${SHADER_TEDUH}
+          ${SHADER_ANGIN}`)
         .replace("#include <project_vertex>", `
           float lebar = ${RumputDekat.LEBAR.toFixed(1)};
           vec2 relatif = mod(benih.xy * lebar - pusat.xz, lebar) - lebar * 0.5;
@@ -220,7 +224,9 @@ export class RumputDekat {
           tinggi *= 1.0 - smoothstep(0.62, 1.0, length(relatif) / (lebar * 0.5));
           float putar = benih.w * 6.283;
           vec2 datar = mat2(cos(putar), sin(putar), -sin(putar), cos(putar)) * transformed.xz * mix(0.9, 1.7, luar);
-          vec4 mvPosition = viewMatrix * vec4(akar.x + datar.x, transformed.y * tinggi, akar.y + datar.y, 1.0);
+          float tiup = tiupan(akar) + 0.25 * sin(waktuAngin * 6.0 + benih.w * 30.0);
+          datar += vec2(0.83, 0.55) * transformed.y * tinggi * 0.75 * tiup;
+          vec4 mvPosition = viewMatrix * vec4(akar.x + datar.x, transformed.y * tinggi * (1.0 - 0.16 * tiup * tiup), akar.y + datar.y, 1.0);
           vColor.rgb *= kenaTeduh(akar);
           gl_Position = projectionMatrix * mvPosition;`);
     };

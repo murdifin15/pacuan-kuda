@@ -1,7 +1,9 @@
 import { Balapan } from "./balapan/balapan.ts";
+import { lajuWaktu, MULAI_LAMBAT } from "./balapan/gerakLambat.ts";
 import { bandingkan, susunHasil } from "./balapan/hasil.ts";
 import { kudaBaru } from "./balapan/kuda.ts";
 import { Lawan, WATAK } from "./balapan/lawan.ts";
+import { PANJANG } from "./balapan/lintasan.ts";
 import { LANGKAH } from "./balapan/setelan.ts";
 import { GESER_GERBANG } from "./dunia/bangunan.ts";
 import { type Kualitas, KUALITAS, kualitasUntuk, PengawasKelancaran } from "./dunia/kualitas.ts";
@@ -113,6 +115,8 @@ function jalankan(panggung: Panggung): void {
   let lawan: Lawan[] = [];
   let pertama = true;
   let pengawas = new PengawasKelancaran();
+  let mendekatiFinis = false;
+  const tenang = matchMedia("(prefers-reduced-motion: reduce)");
 
   // Di layar mulai kuda pemain berdiri paling depan, dan para lawan menunggu di belakangnya.
   const model = LETAK_MODEL.slice(0, NOMOR.length).map(([jarak, geser]) => ({ ...kudaBaru(geser), jarak }));
@@ -151,6 +155,7 @@ function jalankan(panggung: Panggung): void {
     void suara.nyalakan();
     pengawas = new PengawasKelancaran();
     pertama = false;
+    mendekatiFinis = false;
     panggung.pindah("balapan");
     berlari();
   }
@@ -198,14 +203,22 @@ function jalankan(panggung: Panggung): void {
     const ms = Math.max(0, kini - sebelum);
     sebelum = kini;
     if (tahap === "jeda" && !perluGambar) return;
-    const dt = tahap === "jeda" ? 0 : Math.min(ms / 1000, 0.1);
+    const dtNyata = tahap === "jeda" ? 0 : Math.min(ms / 1000, 0.1);
     perluGambar = false;
-    if (tahap === "awal") return panggung.gambar(dt, 1, model);
+    if (tahap === "awal") return panggung.gambar(dtNyata, 1, model);
+
+    const sisa = PANJANG - balapan.kuda[0]!.jarak;
+    if (!mendekatiFinis && sisa < MULAI_LAMBAT && !tenang.matches) {
+      mendekatiFinis = true;
+      panggung.pindah("finis");
+    }
+    const lewat = balapan.finis[0] == null ? null : balapan.waktu - balapan.finis[0];
+    const dt = dtNyata * (tenang.matches ? 1 : lajuWaktu(sisa, lewat));
 
     const { perintah } = kendali;
     if (dt > 0) balapan.maju(dt, (ke) => (ke === 0 ? perintah : lawan[ke]!.perintah(balapan.kuda, LANGKAH)));
     const keadaan = NOMOR.map((_, i) => balapan.gambaran(i));
-    panggung.gambar(dt, balapan.waktu, keadaan);
+    panggung.gambar(dt, balapan.waktu, keadaan, dtNyata);
     uji?.catat(ms, keadaan[0]!.jarak);
     suara.perbarui(dt, { waktu: balapan.waktu, keadaan, payah: kepayahan(keadaan[0]!), ...panggung.gerakPemain });
     if (tahap === "balapan" && otomatis && panggung.kualitas !== "hemat" && pengawas.catat(ms)) pakaiGrafis("hemat");

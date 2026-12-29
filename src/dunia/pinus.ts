@@ -22,6 +22,7 @@ import urlArah from "../../aset/olahan/pinus-arah.webp?url";
 import urlWarna from "../../aset/olahan/pinus-warna.webp?url";
 import { buatAcak, halus } from "../acak.ts";
 import { geserDari, letakDi, LURUS, PAGAR_LUAR, PANJANG, RADIUS } from "../balapan/lintasan.ts";
+import { SHADER_ANGIN, waktuAngin } from "./angin.ts";
 import { ARAH_MATAHARI } from "./cahaya.ts";
 import { tinggiTanah } from "./tanah.ts";
 
@@ -93,6 +94,7 @@ function tentukanLetak(acak: () => number): Pohon[] {
 
 const acak = buatAcak(23);
 const letak = tentukanLetak(acak);
+export const letakPinus: readonly Pohon[] = letak;
 
 export function buatPinus({ warna, arah }: GambarPinus): InstancedMesh {
   const bentuk = buatLembar();
@@ -109,6 +111,7 @@ export function buatPinus({ warna, arah }: GambarPinus): InstancedMesh {
   });
   bahan.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
+      waktuAngin,
       gambarArah: { value: arah },
       matahari: { value: new Vector3(...ARAH_MATAHARI).normalize() },
       sinar: { value: new Color("#ffe2b8").multiplyScalar(1.25) },
@@ -120,7 +123,8 @@ export function buatPinus({ warna, arah }: GambarPinus): InstancedMesh {
         attribute vec2 ciri, lebar;
         varying vec4 petak;
         varying float campur;
-        varying vec3 kanan, hadap;`)
+        varying vec3 kanan, hadap;
+        ${SHADER_ANGIN}`)
       .replace("#include <uv_vertex>", `#include <uv_vertex>
         hadap = cameraPosition - instanceMatrix[3].xyz;
         hadap = normalize(vec3(hadap.x, 0.0, hadap.z));
@@ -134,6 +138,10 @@ export function buatPinus({ warna, arah }: GambarPinus): InstancedMesh {
         petak /= vec4(${ARAH.toFixed(1)}, ${MACAM.toFixed(1)}, ${ARAH.toFixed(1)}, ${MACAM.toFixed(1)});`)
       .replace("#include <project_vertex>", `
         vec3 titik = instanceMatrix[3].xyz + kanan * mendatar * 0.5 * instanceMatrix[0].x + vec3(0.0, position.y * instanceMatrix[1].y, 0.0);
+        // Batangnya melentur sedikit di pucuk, dan kedua sisi tajuknya bergerak sendiri-sendiri.
+        float lentur = position.y * position.y;
+        titik.xz += vec2(0.83, 0.55) * lentur * 0.42 * tiupan(titik.xz);
+        titik += kanan * position.x * lentur * 0.5 * sin(waktuAngin * 2.3 + titik.x * 0.7 + position.x * 2.0);
         vec4 mvPosition = viewMatrix * vec4(titik, 1.0);
         gl_Position = projectionMatrix * mvPosition;`);
     shader.fragmentShader = shader.fragmentShader

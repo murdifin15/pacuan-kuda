@@ -143,6 +143,18 @@ Commit dan push hanya bila diminta, karena push ke `main` langsung menayangkan w
 
 **Selesai bila:** pengguna sudah melihat gambarnya dan setuju untuk ditayangkan.
 
+## 14. Enam efek suasana
+- [x] Rumput dan tanah terlempar saat kuku mendarat, makin kencang makin banyak
+- [x] Sinar pagi menembus kabut di sela pinus
+- [x] Atur warna seluruh gambar seperti film
+- [x] Rumput dan pucuk pinus bergoyang tertiup angin
+- [x] Bulu kuda berkeringat saat tenaganya menurun, lalu mengering
+- [x] Gerak lambat dan kamera samping di garis finis, tanpa mengubah catatan waktu
+- [x] Ukur tiap efek satu per satu, dan pastikan pilihan Hemat tetap lancar
+- [x] Tanya pengguna, lalu commit dan push
+
+**Selesai bila:** pengguna sudah melihat gambarnya dan setuju untuk ditayangkan.
+
 ## Setelah MVP
 - [ ] Uji Safari di perangkat Apple
 - [ ] Pilihan kuda dan warna seragam

@@ -38,33 +38,62 @@ const BADAN = `
   diffuseColor.rgb = putih + lapis * min(1.0, merah / 0.17);
   // Letak kaki disimpan di alfa, lihat alat/olah-model.ts
   diffuseColor.rgb = mix(diffuseColor.rgb, kaki, kakiPolos * clamp((1.0 - diffuseColor.a) * 2.0, 0.0, 1.0));`;
+/**
+ * Keringat. Muncul lebih dulu di leher, bahu, dan pinggang, lalu melebar. Bulu basah lebih gelap dan mengilap.
+ * Letaknya memakai koordinat model: y dari kuku ke telinga dan z dari ekor ke moncong, sekitar -1 sampai 1.
+ */
+const LUAS_BASAH = `
+  float bercak = 0.5 + 0.25 * sin(tempat.y * 19.0 + tempat.z * 7.0) + 0.25 * sin(tempat.z * 23.0 - tempat.y * 11.0 + tempat.x * 9.0);
+  float mudah = exp(-pow((tempat.z - 0.42) * 2.6, 2.0)) + 0.7 * exp(-pow((tempat.z + 0.38) * 3.4, 2.0));
+  float kena = basah * smoothstep(-0.45, 0.0, tempat.y) * smoothstep(0.0, 0.35, basah * 1.5 - 1.0 + 0.55 * mudah + 0.45 * bercak);
+  diffuseColor.rgb *= 1.0 - 0.34 * kena;`;
 const RAMBUT = `
   diffuseColor.rgb = mix(tua, tengah, clamp((diffuseColor.r - 0.12) / 0.3, 0.0, 1.0)) * min(1.0, 0.35 + diffuseColor.r / 0.2);`;
 
-/** Mengganti warna bulu tanpa gambar baru, jadi lekuk otot dan bercaknya tetap seperti modelnya. */
-export function warnaiBulu(tubuh: Object3D, { badan, rambut, kaki }: Bulu): void {
+/**
+ * Mengganti warna bulu tanpa gambar baru, jadi lekuk otot dan bercaknya tetap seperti modelnya.
+ * Tanpa `bulu`, warna aslinya dipakai. Hasilnya pengatur keringat kuda itu: 0 kering, 1 basah.
+ */
+export function warnaiBulu(tubuh: Object3D, bulu: Bulu | undefined): { value: number } {
+  const basah = { value: 0 };
   const pengganti = new Map<MeshStandardMaterial, MeshStandardMaterial>();
   tubuh.traverse((bagian) => {
     if (!(bagian instanceof SkinnedMesh)) return;
     const asal = bagian.material as MeshStandardMaterial;
     const berambut = asal.name === "Rambut";
     if (!berambut && !asal.name.startsWith("Bulu")) return;
+    if (berambut && !bulu) return;
     let bahan = pengganti.get(asal);
     if (!bahan) {
-      const [tua, tengah] = berambut ? rambut : badan;
       bahan = asal.clone();
       bahan.onBeforeCompile = (shader) => {
-        Object.assign(shader.uniforms, {
-          tua: { value: tua }, tengah: { value: tengah }, kilau: { value: badan[2] },
-          kaki: { value: kaki ?? badan[0] }, kakiPolos: { value: kaki ? 1 : 0 },
-        });
-        shader.fragmentShader = shader.fragmentShader
-          .replace("#include <common>", `#include <common>\n${AWAL}`)
-          .replace("#include <color_fragment>", `#include <color_fragment>\n${berambut ? RAMBUT : BADAN}`);
+        let warnanya = "";
+        if (bulu) {
+          const { badan, rambut, kaki } = bulu;
+          const [tua, tengah] = berambut ? rambut : badan;
+          Object.assign(shader.uniforms, {
+            tua: { value: tua }, tengah: { value: tengah }, kilau: { value: badan[2] },
+            kaki: { value: kaki ?? badan[0] }, kakiPolos: { value: kaki ? 1 : 0 },
+          });
+          shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>\n${AWAL}`);
+          warnanya = berambut ? RAMBUT : BADAN;
+        }
+        if (!berambut) {
+          shader.uniforms.basah = basah;
+          warnanya += LUAS_BASAH;
+          shader.vertexShader = shader.vertexShader
+            .replace("#include <common>", "#include <common>\nvarying vec3 tempat;")
+            .replace("#include <begin_vertex>", "#include <begin_vertex>\ntempat = position;");
+          shader.fragmentShader = shader.fragmentShader
+            .replace("#include <common>", "#include <common>\nvarying vec3 tempat;\nuniform float basah;")
+            .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.25, kena);");
+        }
+        shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>\n${warnanya}`);
       };
-      bahan.customProgramCacheKey = () => (berambut ? "rambut" : "bulu");
+      bahan.customProgramCacheKey = () => (berambut ? "rambut" : bulu ? "bulu" : "bulu-asli");
       pengganti.set(asal, bahan);
     }
     bagian.material = bahan;
   });
+  return basah;
 }

@@ -15,12 +15,15 @@ import {
 import { gelombang } from "../acak.ts";
 import { ARAH_MATAHARI } from "./cahaya.ts";
 import { buatPinus, type GambarPinus } from "./pinus.ts";
+import { warnaFilm } from "./warna.ts";
 
 const KABUT = new Color("#dce5e3");
 const HANGAT = new Color("#f6e6cb"); // kabut yang tertembus matahari
 const LANGIT = new Color("#8fb0c2");
 const matahari = new Vector3(...ARAH_MATAHARI).normalize();
 const arahDatar = new Vector3(matahari.x, 0, matahari.z).normalize();
+
+// Langit dan bukit tidak terkena cahaya, jadi warnaFilm() dipanggil sendiri. Isinya dipasang warna.ts ke semua shader.
 
 /** Seberapa hangat kabut ke arah tertentu. Dipakai juga di shader di bawah. */
 const hangat = (kosinus: number) => 0.75 * Math.max(0, kosinus) ** 3;
@@ -46,7 +49,7 @@ export class Pemandangan {
     this.#langit.position.copy(kamera.position);
     this.#langit.updateMatrixWorld();
     kamera.getWorldDirection(this.#pandang).setY(0).normalize();
-    this.kabut.color.lerpColors(KABUT, HANGAT, hangat(this.#pandang.dot(arahDatar)));
+    warnaFilm(this.kabut.color.lerpColors(KABUT, HANGAT, hangat(this.#pandang.dot(arahDatar))));
   }
 }
 
@@ -73,7 +76,7 @@ function buatLangit(): Mesh {
           vec3 warna = mix(warnaKabut(a), langit, smoothstep(0.03, 0.75, a.y));
           float dekat = max(0.0, dot(a, matahari));
           warna += vec3(1.0, 0.86, 0.62) * (0.22 * pow(dekat, 12.0) + 0.9 * pow(dekat, 420.0));
-          gl_FragColor = vec4(warna, 1.0);
+          gl_FragColor = vec4(warnaFilm(warna), 1.0);
           #include <colorspace_fragment>
         }`,
     }),
@@ -138,7 +141,7 @@ function buatBukit(): Mesh {
         void main() {
           // Kabut mengendap di kaki bukit, sampai setinggi pohon-pohon yang jauh.
           float naik = smoothstep(0.035, 0.15, arah.y / length(arah.xz));
-          gl_FragColor = vec4(mix(hijau, warnaKabut(arah), mix(1.0, seberapa, naik)), 1.0);
+          gl_FragColor = vec4(warnaFilm(mix(hijau, warnaKabut(arah), mix(1.0, seberapa, naik))), 1.0);
           #include <colorspace_fragment>
         }`,
     }),

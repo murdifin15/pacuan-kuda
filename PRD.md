@@ -229,6 +229,7 @@ Hasil ukur tahap 8 dan 9, 27 Desember 2026, di laptop pengembangan:
 | Tiruan HP, prosesor diperlambat 6 kali, Hemat | 26 sampai 30 gambar per detik saat laptop sedang sibuk. Tepat di batas, jadi perlu diukur di HP sungguhan |
 | Tiruan HP yang sama, kuda baru | 24 sampai 31 gambar per detik, versi lama 19 sampai 26 bila diukur bergantian. Memuat 10 sampai 12 detik, sama dengan versi lama |
 | Pohon pinus baru, diukur bergantian dengan pohon lama | Tiruan HP 25 sampai 29 gambar per detik, pohon lama 28. Laptop pilihan Seimbang 70 sampai 87, pohon lama 87 sampai 93. Waktu memuat tidak bertambah |
+| Enam efek suasana, diukur bergantian dengan versi sebelumnya | Tiruan HP pilihan Hemat 39 sampai 41 gambar per detik, sebelumnya 40 sampai 42. Laptop pilihan Seimbang 77 sampai 80, sebelumnya 85 sampai 88. Ukuran game hampir tidak bertambah |
 | Satu balapan penuh di Chrome 159, Edge 159, dan Firefox 162 | Berhasil, 97 sampai 132 gambar per detik di laptop |
 | Seimbang di 1920 x 1080 dan 2560 x 1440 | 60 sampai 63 gambar per detik, sebelumnya 48 dan 30 |
 | Seluruh file game | 3,00 MB. Kuda 0,75 MB, joki 0,4 MB, dan pohon 0,9 MB |

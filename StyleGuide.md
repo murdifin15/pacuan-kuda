@@ -158,17 +158,20 @@ Di layar kecil, daftar kuda bisa digulir, sedangkan tombol "Balapan lagi" selalu
 | Cahaya | Matahari rendah dari samping, hangat pucat. Bayangan panjang dan lembut |
 | Langit | Biru keabuan di atas, melebur ke Kabut di cakrawala |
 | Kabut | Mulai terasa di 80 meter, hampir menutup di 350 meter |
+| Sinar pagi | Berkas cahaya hangat menembus kabut di sela pinus, searah matahari. Paling terang saat kamera menghadap matahari, tetapi tidak pernah sampai menyilaukan atau menutupi kuda |
+| Warna gambar | Diatur seperti film: bayangan sejuk, cahaya hangat, hijau rumput sedikit diredam supaya kuda menonjol |
+| Angin | Rumput dan pucuk pinus bergoyang pelan. Hembusannya berjalan melintasi lapangan, jadi goyangannya tidak serempak |
 | Bukit | Tiga lapis bentuk sederhana, makin jauh makin pucat |
 | Pohon | Pinus dataran tinggi: batang lurus berkulit jingga, tajuk bertingkat di bagian atas, dengan pinus muda di selanya. Bergerombol di luar lintasan, tidak berjajar rapi. Terkena cahaya matahari yang sama dengan kuda, dan bayangannya rebah panjang di rumput |
 | Lintasan | Rumput dengan bekas injakan di jalur dalam |
 | Pagar | Putih, dengan tiang jarak tiap 200 meter. Ini sumber bentuk pagar jarak di layar |
 | Penonton | Tidak ada di MVP. Hanya suara sorak dan beberapa bendera kain dekat finis |
 
-**Kuda.** Bergaya kartun yang rapi: badan berotot yang mengilap, surai dan ekor berhelai tebal. Kuda pemain cokelat keemasan, bergaris putih di dahi dan berkaus kaki putih. Lawan memakai model yang sama dengan warna bulu berbeda: hitam, abu-abu, cokelat tua, keemasan bersurai putih, dan krem. Langkah tiap kuda dimulai di waktu berbeda supaya tidak kompak seperti robot.
+**Kuda.** Bergaya kartun yang rapi: badan berotot yang mengilap, surai dan ekor berhelai tebal. Kuda pemain cokelat keemasan, bergaris putih di dahi dan berkaus kaki putih. Lawan memakai model yang sama dengan warna bulu berbeda: hitam, abu-abu, cokelat tua, keemasan bersurai putih, dan krem. Langkah tiap kuda dimulai di waktu berbeda supaya tidak kompak seperti robot. Saat tenaganya menurun, bulunya basah oleh keringat: lebih gelap dan mengilap, mulai dari leher, bahu, dan pinggang. Mengering perlahan saat pulih.
 
 **Joki.** Anak seukuran murid SD, setinggi 1,32 meter. Memakai topeng rajut warna khaki yang hanya membuka mata, hidung, dan mulut, helm bulat tanpa pet yang bercorak bintang dan garis, seragam lengan panjang, celana putih, dan sepatu bot. Corak seragam dan warna helm tiap nomor berbeda. Topengnya harus terbaca sebagai kain, bukan warna kulit, jadi jangan dibuat cokelat tua. Posisi setengah berdiri, badan condong ke depan. Lebih rendah saat memacu.
 
-**Kamera.** Di belakang dan sedikit di atas joki, tertinggal sedikit saat kuda bergeser. Saat memacu, sudut pandang melebar perlahan.
+**Kamera.** Di belakang dan sedikit di atas joki, tertinggal sedikit saat kuda bergeser. Saat memacu, sudut pandang melebar perlahan. Menjelang finis kamera berayun ke samping kuda.
 
 ## 6. Komponen
 
@@ -191,10 +194,11 @@ Di layar kecil, daftar kuda bisa digulir, sedangkan tombol "Balapan lagi" selalu
 ## 7. Gerak
 
 - **Satu momen istimewa:** gerbang terbuka. Kuda menghentak dan kamera tertarik ke posisi balapan dalam 1,2 detik.
-- Uap napas, rumput terlempar, dan ayunan joki selalu mengikuti keadaan kuda, bukan hiasan acak.
+- **Garis finis:** 10 meter terakhir gerakannya melambat dan kamera berpindah ke samping, lalu kembali biasa kurang dari satu detik balapan setelahnya. Catatan waktunya tidak berubah.
+- Uap napas, rumput dan tanah yang terlempar, keringat, dan ayunan joki selalu mengikuti keadaan kuda, bukan hiasan acak.
 - Kabut di layar mulai menyingkir dalam 900ms setelah kuda siap.
 - Tombol berubah dalam 100ms. Panel hasil muncul dalam 200ms.
-- Bila perangkat meminta gerak dikurangi: getaran kamera, perubahan sudut pandang, tarikan kamera di awal, dan peralihan kabut dimatikan. Balapannya tetap sama.
+- Bila perangkat meminta gerak dikurangi: getaran kamera, perubahan sudut pandang, tarikan kamera di awal, gerak lambat di garis finis, dan peralihan kabut dimatikan. Balapannya tetap sama.
 
 ## 8. Sampul
 
