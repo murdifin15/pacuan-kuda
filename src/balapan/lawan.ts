@@ -21,7 +21,15 @@ const PEMIMPIN: Watak = { awalCepat: 230, simpan: 68, sisa: 31, menempel: 0.2, j
 const PENUTUP: Watak = { awalCepat: 0, simpan: 80, sisa: 24, menempel: 1.5, jalurDalam: 0.35 };
 const PENEMPEL_PAGAR: Watak = { awalCepat: 70, simpan: 80, sisa: 33, menempel: 0.8, jalurDalam: 1.1 };
 
-/** Kebiasaan tiap nomor. Nomor 4 adalah pemain. */
+/**
+ * Urutan kuda setelah pemain memilih. Kuda pilihan bertukar petak gerbang dengan kuda pertama. Petak dalam
+ * lebih menguntungkan, jadi dengan selalu keluar dari petak yang sama, waktunya adil untuk kuda mana pun.
+ */
+export function tukarPetak(nomor: readonly number[], pilihan: number): number[] {
+  return nomor.map((satu) => (satu === nomor[0] ? pilihan : satu === pilihan ? nomor[0]! : satu));
+}
+
+/** Kebiasaan penghuni tiap petak gerbang. Petak 4 adalah milik pemain. */
 export const WATAK: Record<number, Watak> = {
   1: PENEMPEL_PAGAR,
   2: PEMIMPIN,

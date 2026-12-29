@@ -13,12 +13,15 @@ type Setelan = {
   jarak: [number, number];
   rumput: number; // rumpun rumput di sekitar kamera
   sorot: number; // berkas sinar pagi di sela pohon
+  debu: number; // kepulan debu tiap kali kuku mendarat
+  /** Bagian penonton yang digambar, lalu batas jarak untuk bentuk yang rinci dan yang sederhana. */
+  penonton: { bagian: number; dekat: number; jauh: number };
 };
 
 export const KUALITAS: Record<Kualitas, Setelan> = {
-  hemat: { nama: "Hemat", ketajaman: 1, titik: 1_000_000, bayangan: 0, jarak: [5, 12], rumput: 900, sorot: 16 },
-  seimbang: { nama: "Seimbang", ketajaman: 1.5, titik: 1_350_000, bayangan: 1024, jarak: [9, 25], rumput: 2800, sorot: 36 },
-  tinggi: { nama: "Tinggi", ketajaman: 2, titik: 4_500_000, bayangan: 2048, jarak: [18, 45], rumput: 6000, sorot: 60 },
+  hemat: { nama: "Hemat", ketajaman: 1, titik: 1_000_000, bayangan: 0, jarak: [5, 12], rumput: 900, sorot: 16, debu: 1, penonton: { bagian: 0.6, dekat: 18, jauh: 190 } },
+  seimbang: { nama: "Seimbang", ketajaman: 1.5, titik: 1_350_000, bayangan: 1024, jarak: [9, 25], rumput: 2800, sorot: 36, debu: 3, penonton: { bagian: 1, dekat: 32, jauh: 300 } },
+  tinggi: { nama: "Tinggi", ketajaman: 2, titik: 4_500_000, bayangan: 2048, jarak: [18, 45], rumput: 6000, sorot: 60, debu: 4, penonton: { bagian: 1, dekat: 60, jauh: 340 } },
 };
 
 /** Jumlah titik gambar per piksel layar. Di bawah 1, gambarnya diperbesar oleh browser. */

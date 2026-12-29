@@ -11,7 +11,7 @@ export class PapanBalapan {
   readonly #waktu = unsur("p", { class: "waktu", role: "timer", "aria-label": "Waktu balapan" });
   readonly #urutan = unsur("p", { class: "urutan" });
   readonly #petunjuk = unsur("p", { class: "petunjuk" });
-  readonly #pagar: PagarJarak;
+  #pagar: PagarJarak;
   readonly #lindung = unsur("p", { class: "lindung", role: "status" });
   readonly #geser: HTMLElement;
   readonly #kiri = unsur("span", { class: "geser-tombol" });
@@ -56,6 +56,13 @@ export class PapanBalapan {
     });
     kendali.hubungkan(bidangPacu, () => "pacu");
     this.wujud = unsur("div", { class: "papan-balapan" }, this.#pagar.wujud, this.#waktu, jeda, this.#petunjuk, this.#urutan, this.#lindung, bidangGeser, bidangPacu);
+  }
+
+  /** Mengganti nomor di pagar jarak. Yang pertama adalah kuda pemain. */
+  set nomor(nilai: readonly number[]) {
+    const pagar = new PagarJarak(nilai);
+    this.#pagar.wujud.replaceWith(pagar.wujud);
+    this.#pagar = pagar;
   }
 
   /** `urutan` bernilai null saat berlari sendirian. */

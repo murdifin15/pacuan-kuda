@@ -9,15 +9,22 @@ export class LayarHasil {
   readonly #banding = unsur("p", { class: "banding" });
   readonly #daftar = unsur("ol", { class: "daftar", "aria-label": "Urutan finis" });
   readonly #lagi = unsur("button", { class: "tombol-utama", type: "button" }, "Balapan lagi");
-  readonly #nomor: readonly number[];
+  #nomor: readonly number[];
   #sidik = "";
 
-  constructor(nomor: readonly number[], saatLagi: () => void) {
+  constructor(nomor: readonly number[], saatLagi: () => void, saatMenu: () => void) {
     this.#nomor = nomor;
     this.#lagi.addEventListener("click", saatLagi);
+    const menu = unsur("button", { class: "tombol-biasa", type: "button" }, "Menu utama");
+    menu.addEventListener("click", saatMenu);
     // Tiga tulisan ini dibacakan sekaligus oleh pembaca layar saat hasilnya muncul.
     const ringkasan = unsur("div", { class: "ringkasan", role: "status" }, this.#urutan, this.#waktu, this.#banding);
-    this.wujud = unsur("section", { class: "panel panel-hasil", "aria-label": "Hasil balapan", hidden: "" }, ringkasan, this.#daftar, this.#lagi);
+    this.wujud = unsur("section", { class: "panel panel-hasil", "aria-label": "Hasil balapan", hidden: "" }, ringkasan, this.#daftar, unsur("div", { class: "baris" }, this.#lagi, menu));
+  }
+
+  /** Urutannya sama dengan urutan kuda di balapan, pemain lebih dulu. */
+  set nomor(nilai: readonly number[]) {
+    this.#nomor = nilai;
   }
 
   tampilkan(urutan: number, waktu: number, banding: string): void {

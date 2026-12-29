@@ -6,6 +6,7 @@ import {
   MathUtils,
   MeshBasicMaterial,
   PlaneGeometry,
+  type Texture,
   Vector3,
 } from "three";
 import type { KeadaanKuda } from "../balapan/kuda.ts";
@@ -33,7 +34,7 @@ export class Uap {
   readonly #acak = buatAcak(77);
   #berikut = 0;
 
-  constructor(jumlahKuda: number) {
+  constructor(jumlahKuda: number, gambar: Texture) {
     const jumlah = jumlahKuda * PER_KUDA;
     this.#butir = Array.from({ length: jumlah }, () => ({
       letak: new Vector3(), arah: new Vector3(), umur: 1, usia: 1, besar: 0, pekat: 0, putar: 0,
@@ -45,7 +46,7 @@ export class Uap {
     bentuk.setAttribute("letak", this.#letak);
     bentuk.setAttribute("rupa", this.#rupa);
 
-    const bahan = new MeshBasicMaterial({ map: gambarUap(), color: "#f4f6f3", transparent: true, depthWrite: false, toneMapped: false });
+    const bahan = new MeshBasicMaterial({ map: gambar, color: "#f4f6f3", transparent: true, depthWrite: false, toneMapped: false });
     bahan.onBeforeCompile = (shader) => {
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", `#include <common>
@@ -124,7 +125,8 @@ export class Uap {
   }
 }
 
-function gambarUap(): CanvasTexture {
+/** Gumpalan lembut, dipakai juga oleh debu. */
+export function gambarUap(): CanvasTexture {
   const L = 128;
   const acak = buatAcak(5);
   const kertas = document.createElement("canvas");

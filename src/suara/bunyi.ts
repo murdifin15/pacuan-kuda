@@ -36,7 +36,7 @@ function ratakan(bunyi: Float32Array<ArrayBuffer>): Float32Array<ArrayBuffer> {
 export const LAJU_BUNYI = 24000;
 
 /**
- * Satu kuku di atas rumput: dentum pendek, tanah yang tertekan, lalu sedikit rumput terlempar.
+ * Satu kuku di atas tanah: dentum pendek, tanah yang tertekan, lalu sedikit pasir terlempar.
  * Nadanya sengaja tidak terlalu rendah, karena speaker HP tidak bisa membunyikan nada di bawah 200 Hz.
  */
 export function bunyiKuku(laju: number, benih: number): Float32Array<ArrayBuffer> {
@@ -44,7 +44,7 @@ export function bunyiKuku(laju: number, benih: number): Float32Array<ArrayBuffer
   const nada = 0.88 + acak() * 0.24;
   const tanah = saringPita(laju, 1.1);
   const ketuk = saringPita(laju, 1.3);
-  const rumput = saringPita(laju, 0.7);
+  const pasir = saringPita(laju, 0.7);
   let fase = 0;
   return buat(laju, 0.2, (t) => {
     fase += (PUTAR * nada * (105 + 190 * Math.exp(-t * 55))) / laju;
@@ -54,7 +54,7 @@ export function bunyiKuku(laju: number, benih: number): Float32Array<ArrayBuffer
       Math.sin(fase) * Math.exp(-t * 44) * 0.5 +
       tanah(desis, 430 * nada) * Math.exp(-t * 44) * 1.9 +
       ketuk(desis, 950 * nada) * Math.exp(-t * 75) * 1.3 +
-      rumput(desis, 2300) * (Math.exp(-t * 130) * 0.35 + lempar * 0.1)
+      pasir(desis, 2300) * (Math.exp(-t * 130) * 0.35 + lempar * 0.1)
     ) * Math.min(1, t * 900);
   });
 }

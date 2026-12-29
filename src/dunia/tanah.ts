@@ -20,6 +20,7 @@ import { buatAcak, gelombang, halus } from "../acak.ts";
 import { SHADER_ANGIN, waktuAngin } from "./angin.ts";
 
 const UBIN = 6; // meter, ukuran satu gambar rumput
+const UBIN_PASIR = 4.4; // meter, ukuran satu gambar tanah lintasan
 
 /** Bayangan pohon di tanah, dari pinus.ts. Diisi belakangan, karena menunggu gambar pohonnya selesai diunduh. */
 export class TeduhPohon {
@@ -39,6 +40,12 @@ const SHADER_TEDUH = `
     return mix(vec3(1.0), vec3(0.4, 0.47, 0.56), texture2D(teduhPohon, letak / luasTeduh * 0.5 + 0.5).a);
   }`;
 
+/** Meter dari garis ukur ke arah luar, sama dengan geserDari() di balapan/lintasan.ts. */
+const SHADER_GESER = `
+  float geserDi(vec2 letak) {
+    return length(vec2(letak.x, max(0.0, abs(letak.y) - ${(LURUS / 2).toFixed(3)}))) - ${RADIUS.toFixed(1)};
+  }`;
+
 /** Tinggi tanah. Datar di sekitar lintasan, lalu berbukit di luarnya. */
 export function tinggiTanah(x: number, z: number): number {
   const naik = halus((geserDari(x, z) - 38) / 210);
@@ -55,9 +62,7 @@ export function buatTanah(teduh: TeduhPohon): Mesh {
 
   // Pengali untuk gambar rumput, jadi nilainya boleh di atas 1.
   const lapangan = new Color().setRGB(1.75, 1.42, 1.75);
-  const jalur = new Color().setRGB(1.45, 1.42, 1.5);
   const luar = new Color().setRGB(1.35, 1.2, 1.6);
-  const terinjak = new Color().setRGB(3.1, 1.75, 2.9);
   const posisi: number[] = [];
   const arahAtas: number[] = [];
   const warna: number[] = [];
@@ -65,7 +70,7 @@ export function buatTanah(teduh: TeduhPohon): Mesh {
   const c = new Color();
   const n = new Vector3();
 
-  const tambah = (jarak: number, geser: number, ruas: number, macam: "dalam" | "jalur" | "luar") => {
+  const tambah = (jarak: number, geser: number, macam: "dalam" | "jalur" | "luar") => {
     const { x, z } = letakDi(jarak, geser);
     const y = macam === "luar" ? tinggiTanah(x, z) : 0;
     posisi.push(x, y, z);
@@ -74,14 +79,8 @@ export function buatTanah(teduh: TeduhPohon): Mesh {
     arahAtas.push(n.x, n.y, n.z);
 
     const bercak = gelombang(x / 7, z / 7) * 0.6 + gelombang(x / 23, z / 23) * 0.4;
-    if (macam === "jalur") {
-      // Belang bekas mesin potong rumput, dan jalur dalam yang sering terinjak.
-      c.copy(jalur).multiplyScalar(ruas % 2 === 0 ? 1.09 : 0.87);
-      const injak = Math.exp(-(((geser - 0.9) / 1.5) ** 2)) * (0.3 + 0.65 * bercak);
-      c.lerp(terinjak, injak);
-    } else {
-      c.copy(macam === "dalam" ? lapangan : luar).multiplyScalar(0.78 + 0.4 * bercak);
-    }
+    // Warna ini hanya untuk rumput. Tanah lintasannya digambar di shader.
+    c.copy(macam === "luar" ? luar : lapangan).multiplyScalar(0.78 + 0.4 * bercak);
     warna.push(c.r, c.g, c.b);
   };
 
@@ -89,8 +88,8 @@ export function buatTanah(teduh: TeduhPohon): Mesh {
     for (let r = 0; r < RUAS; r++) {
       const awal = posisi.length / 3;
       for (const geser of baris) {
-        tambah((r / RUAS) * PANJANG, geser, r >> 1, macam);
-        tambah(((r + 1) / RUAS) * PANJANG, geser, r >> 1, macam);
+        tambah((r / RUAS) * PANJANG, geser, macam);
+        tambah(((r + 1) / RUAS) * PANJANG, geser, macam);
       }
       for (let g = 0; g < baris.length - 1; g++) {
         const a = awal + g * 2;
@@ -113,23 +112,128 @@ export function buatTanah(teduh: TeduhPohon): Mesh {
   bentuk.setIndex(indeks);
 
   const bahan = new MeshStandardMaterial({ map: gambarRumput(), vertexColors: true, roughness: 1, envMapIntensity: 0.8 });
+  const pasir = gambarPasir();
   // Gambar yang sama dibaca sekali lagi dalam ukuran besar, supaya ubinnya tidak tampak berulang.
   bahan.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, teduh.nilai, { waktuAngin });
-    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>\n${SHADER_TEDUH}\n${SHADER_ANGIN}`).replace(
-      "#include <map_fragment>",
-      `#include <map_fragment>
-       vec3 lebar = texture2D(map, vMapUv.yx * 0.137).rgb;
-       diffuseColor.rgb *= 0.55 + lebar * vec3(3.4, 2.5, 6.0);
-       vec2 diTanah = vMapUv * ${UBIN.toFixed(1)};
-       diffuseColor.rgb *= kenaTeduh(diTanah);
-       diffuseColor.rgb *= 0.96 + 0.09 * tiupan(diTanah); // rumput yang rebah tertiup tampak lebih terang`,
-    );
+    Object.assign(shader.uniforms, teduh.nilai, { waktuAngin, pasir: { value: pasir } });
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", `#include <common>\nuniform sampler2D pasir;\n${SHADER_TEDUH}\n${SHADER_ANGIN}\n${SHADER_GESER}`)
+      .replace("#include <map_fragment>", "")
+      .replace("#include <color_fragment>", `
+        vec2 diTanah = vMapUv * ${UBIN.toFixed(1)};
+        vec2 kiriKanan = dFdx(diTanah), atasBawah = dFdy(diTanah);
+        vec3 lebar = texture2D(map, vMapUv.yx * 0.137).rgb;
+        float ragam = lebar.g * 9.0; // kira-kira 0 sampai 1, berubah pelan
+        float geser = geserDi(diTanah);
+        // Seberapa jauh masuk ke lintasan, dalam meter. Tepinya tidak rata, karena rumput tumbuh lagi di dekat pagar.
+        float masuk = min(geser - ${(PAGAR_DALAM - 0.4).toFixed(2)}, ${(PAGAR_LUAR + 0.5).toFixed(2)} - geser) + 0.9 * (ragam - 0.75);
+
+        // Tiap titik hanya membaca gambar yang terlihat di sana. Keduanya dibaca hanya di tepi lintasan.
+        vec3 rumput = vec3(0.0);
+        float bertanah = 1.0;
+        if (masuk < 0.7) {
+          rumput = textureGrad(map, vMapUv, kiriKanan / ${UBIN.toFixed(1)}, atasBawah / ${UBIN.toFixed(1)}).rgb;
+          bertanah = smoothstep(-0.35, 0.35, masuk + 2.2 * (rumput.g - 0.12));
+          rumput *= vColor.rgb * (0.55 + lebar * vec3(3.4, 2.5, 6.0));
+          rumput *= 0.96 + 0.09 * tiupan(diTanah); // rumput yang rebah tertiup tampak lebih terang
+        }
+        vec3 tanah = vec3(0.0);
+        if (bertanah > 0.0) {
+          vec3 butir = textureGrad(pasir, diTanah / ${UBIN_PASIR.toFixed(1)}, kiriKanan / ${UBIN_PASIR.toFixed(1)}, atasBawah / ${UBIN_PASIR.toFixed(1)}).rgb;
+          // Jalur dalam paling sering dilewati, jadi tanahnya terbongkar dan lebih gelap. Yang jarang terinjak kering dan pucat.
+          float injak = exp(-pow((geser - 1.6) / 2.6, 2.0));
+          float alur = 0.5 + 0.5 * sin(geser * 3.7 + ragam * 2.5);
+          float gelap = clamp(0.55 * injak + 0.28 * alur + 0.5 * (0.8 - ragam), 0.0, 1.0);
+          tanah = mix(vec3(0.48, 0.385, 0.28), vec3(0.3, 0.222, 0.152), gelap) * butir * 1.25;
+        }
+        diffuseColor.rgb = mix(rumput, tanah, bertanah) * kenaTeduh(diTanah);`);
   };
   const tanah = new Mesh(bentuk, bahan);
   tanah.receiveShadow = true;
   tanah.frustumCulled = false;
   return tanah;
+}
+
+/**
+ * Tanah yang terbongkar kuku: butiran pasir, kerikil, dan bekas tapak. Cahayanya digambar dari arah
+ * matahari, jadi permukaannya tampak bergelombang tanpa hitungan tambahan. Terangnya di sekitar 0,75.
+ */
+function gambarPasir(): CanvasTexture {
+  const L = 1024;
+  const acak = buatAcak(29);
+  const kertas = document.createElement("canvas");
+  kertas.width = kertas.height = L;
+  const kuas = kertas.getContext("2d")!;
+  kuas.fillStyle = "#d9d5cf";
+  kuas.fillRect(0, 0, L, L);
+  /** Digambar ulang di seberang tepi supaya ubinnya menyambung. */
+  const ulangi = (x: number, y: number, jari: number, gambar: () => void) => {
+    for (const ox of x < jari ? [0, L] : x > L - jari ? [0, -L] : [0]) {
+      for (const oy of y < jari ? [0, L] : y > L - jari ? [0, -L] : [0]) {
+        kuas.save();
+        kuas.translate(x + ox, y + oy);
+        gambar();
+        kuas.restore();
+      }
+    }
+  };
+  const lonjongan = (x: number, y: number, a: number, b: number, warna: string) => {
+    kuas.fillStyle = warna;
+    kuas.beginPath();
+    kuas.ellipse(x, y, a, b, 0, 0, Math.PI * 2);
+    kuas.fill();
+  };
+  // Gundukan dan cekungan lembut
+  for (let i = 0; i < 260; i++) {
+    const [x, y, r] = [acak() * L, acak() * L, 24 + acak() * 70];
+    const terang = acak() < 0.5;
+    ulangi(x, y, r, () => {
+      const pudar = kuas.createRadialGradient(0, 0, 0, 0, 0, r);
+      pudar.addColorStop(0, terang ? "rgb(255 250 240 / 0.2)" : "rgb(84 70 56 / 0.2)");
+      pudar.addColorStop(1, terang ? "rgb(255 250 240 / 0)" : "rgb(84 70 56 / 0)");
+      kuas.fillStyle = pudar;
+      kuas.fillRect(-r, -r, 2 * r, 2 * r);
+    });
+  }
+  // Bekas tapak kuda. Tanahnya gembur, jadi yang tersisa hanya cekungan samar yang saling menimpa.
+  // Cahaya datang dari kiri bawah gambar: dinding dekat cahaya teduh, dinding seberangnya terang.
+  for (let i = 0; i < 420; i++) {
+    const [x, y, putar] = [acak() * L, acak() * L, acak() * Math.PI];
+    const [a, b, kuat] = [9 + acak() * 9, 6 + acak() * 7, 0.15 + acak() ** 2 * 0.6];
+    ulangi(x, y, 30, () => {
+      for (const [geser, warna] of [[-0.35, "66 52 40"], [0.4, "255 246 232"]] as const) {
+        kuas.save();
+        kuas.translate(geser * b, -geser * b);
+        kuas.rotate(putar);
+        kuas.scale(a, b);
+        const pudar = kuas.createRadialGradient(0, 0, 0, 0, 0, 1);
+        pudar.addColorStop(0, `rgb(${warna} / ${0.55 * kuat})`);
+        pudar.addColorStop(0.6, `rgb(${warna} / ${0.4 * kuat})`);
+        pudar.addColorStop(1, `rgb(${warna} / 0)`);
+        kuas.fillStyle = pudar;
+        kuas.fillRect(-1, -1, 2, 2);
+        kuas.restore();
+      }
+    });
+  }
+  // Butiran dan kerikil, masing-masing dengan sisi terang dan bayangannya
+  for (let i = 0; i < 30_000; i++) {
+    kuas.fillStyle = acak() < 0.55 ? `rgb(70 56 42 / ${0.1 + acak() * 0.22})` : `rgb(255 250 240 / ${0.1 + acak() * 0.3})`;
+    const r = 0.8 + acak() * 1.8;
+    kuas.fillRect(acak() * L, acak() * L, r, r);
+  }
+  for (let i = 0; i < 900; i++) {
+    const [x, y, r, terang] = [acak() * L, acak() * L, 1.5 + acak() ** 3 * 5, acak()];
+    ulangi(x, y, 10, () => {
+      lonjongan(r * 0.5, -r * 0.4, r * 1.1, r * 0.9, "rgb(52 40 30 / 0.4)");
+      lonjongan(0, 0, r, r * 0.8, `rgb(${185 + terang * 55} ${176 + terang * 53} ${162 + terang * 52} / 0.8)`);
+    });
+  }
+  const gambar = new CanvasTexture(kertas);
+  gambar.wrapS = gambar.wrapT = RepeatWrapping;
+  gambar.colorSpace = SRGBColorSpace;
+  gambar.anisotropy = 4;
+  return gambar;
 }
 
 function gambarRumput(): CanvasTexture {
@@ -163,7 +267,7 @@ function gambarRumput(): CanvasTexture {
   const gambar = new CanvasTexture(kertas);
   gambar.wrapS = gambar.wrapT = RepeatWrapping;
   gambar.colorSpace = SRGBColorSpace;
-  gambar.anisotropy = 8;
+  gambar.anisotropy = 4;
   return gambar;
 }
 
@@ -211,19 +315,19 @@ export class RumputDekat {
           attribute vec4 benih;
           uniform vec3 pusat;
           ${SHADER_TEDUH}
+          ${SHADER_GESER}
           ${SHADER_ANGIN}`)
         .replace("#include <project_vertex>", `
           float lebar = ${RumputDekat.LEBAR.toFixed(1)};
           vec2 relatif = mod(benih.xy * lebar - pusat.xz, lebar) - lebar * 0.5;
           vec2 akar = pusat.xz + relatif;
-          float geser = length(vec2(akar.x, max(0.0, abs(akar.y) - ${(LURUS / 2).toFixed(3)}))) - ${RADIUS.toFixed(1)};
-          // Pendek di lintasan, tinggi di luar pagar, dan mengecil di tepi jangkauan.
-          float luar = max(smoothstep(${PAGAR_DALAM.toFixed(1)} + 0.15, ${PAGAR_DALAM.toFixed(1)} - 0.3, geser), smoothstep(${PAGAR_LUAR.toFixed(1)} - 0.15, ${PAGAR_LUAR.toFixed(1)} + 0.3, geser));
-          float injak = exp(-pow((geser - 0.9) / 1.4, 2.0));
-          float tinggi = mix(0.055 * (1.0 - 0.6 * injak), 0.26, luar) * (0.6 + 0.8 * benih.z);
+          float geser = geserDi(akar);
+          // Hanya di luar lintasan. Di dekat pagar masih pendek dan jarang, dan mengecil di tepi jangkauan.
+          float luar = max(1.0 - smoothstep(-0.9, 0.35, geser - ${PAGAR_DALAM.toFixed(1)} + benih.z * 0.6), smoothstep(-0.35, 0.9, geser - ${PAGAR_LUAR.toFixed(1)} - benih.z * 0.6));
+          float tinggi = 0.26 * luar * (0.6 + 0.8 * benih.z);
           tinggi *= 1.0 - smoothstep(0.62, 1.0, length(relatif) / (lebar * 0.5));
           float putar = benih.w * 6.283;
-          vec2 datar = mat2(cos(putar), sin(putar), -sin(putar), cos(putar)) * transformed.xz * mix(0.9, 1.7, luar);
+          vec2 datar = mat2(cos(putar), sin(putar), -sin(putar), cos(putar)) * transformed.xz * 1.7 * min(1.0, luar * 5.0);
           float tiup = tiupan(akar) + 0.25 * sin(waktuAngin * 6.0 + benih.w * 30.0);
           datar += vec2(0.83, 0.55) * transformed.y * tinggi * 0.75 * tiup;
           vec4 mvPosition = viewMatrix * vec4(akar.x + datar.x, transformed.y * tinggi * (1.0 - 0.16 * tiup * tiup), akar.y + datar.y, 1.0);
@@ -263,7 +367,7 @@ export class Teduhan {
       bentuk,
       new MeshBasicMaterial({
         map: new CanvasTexture(kertas),
-        color: "#141d0c",
+        color: "#19150d",
         transparent: true,
         opacity: 0.62,
         depthWrite: false,

@@ -1,6 +1,7 @@
 import { Color, ShaderChunk } from "three";
 import { describe, expect, it } from "vitest";
 import { lajuWaktu, MULAI_LAMBAT } from "../src/balapan/gerakLambat.ts";
+import { tebalDebu } from "../src/dunia/debu.ts";
 import { banyakSerpihan } from "../src/dunia/serpihan.ts";
 import { warnaFilm } from "../src/dunia/warna.ts";
 
@@ -19,11 +20,19 @@ describe("gerak lambat di garis finis", () => {
   });
 });
 
-describe("serpihan rumput", () => {
+describe("serpihan tanah", () => {
   it("makin kencang makin banyak, dan tidak ada saat pelan", () => {
     expect(banyakSerpihan(3, false)).toBe(0);
     expect(banyakSerpihan(16, false)).toBeGreaterThan(banyakSerpihan(8, false));
     expect(banyakSerpihan(16, true)).toBeGreaterThan(banyakSerpihan(16, false));
+  });
+});
+
+describe("debu", () => {
+  it("makin kencang makin tebal, dan paling tebal saat memacu", () => {
+    expect(tebalDebu(2, false)).toBe(0);
+    expect(tebalDebu(14, false)).toBeGreaterThan(tebalDebu(8, false));
+    expect(tebalDebu(18, true)).toBe(1);
   });
 });
 

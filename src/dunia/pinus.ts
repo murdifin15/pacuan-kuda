@@ -24,6 +24,7 @@ import { buatAcak, halus } from "../acak.ts";
 import { geserDari, letakDi, LURUS, PAGAR_LUAR, PANJANG, RADIUS } from "../balapan/lintasan.ts";
 import { SHADER_ANGIN, waktuAngin } from "./angin.ts";
 import { ARAH_MATAHARI } from "./cahaya.ts";
+import { kenaTenda } from "./keramaian.ts";
 import { tinggiTanah } from "./tanah.ts";
 
 const ARAH = 8; // arah potret, mendatar di gambar
@@ -89,7 +90,7 @@ function tentukanLetak(acak: () => number): Pohon[] {
       });
     }
   }
-  return letak;
+  return letak.filter(({ x, z }) => !kenaTenda(x, z));
 }
 
 const acak = buatAcak(23);
@@ -215,8 +216,9 @@ export const LUAS_TEDUH = { x: RADIUS + 110, z: LURUS / 2 + RADIUS + 110 } as co
 /**
  * Bayangan semua pinus di tanah, dilihat dari atas. Mataharinya tetap, jadi cukup digambar sekali.
  * Seberapa gelapnya ada di alfa, dan dibaca oleh tanah dan rumput.
+ * `gambarLain` menambahkan bayangan benda lain. Kuasnya sudah diatur supaya ukurannya dalam meter.
  */
-export function gambarTeduhPinus({ warna }: GambarPinus): CanvasTexture {
+export function gambarTeduhPinus({ warna }: GambarPinus, gambarLain: (kuas: CanvasRenderingContext2D) => void): CanvasTexture {
   const [W, H] = [1024, 2048];
   const [kertas, kuas] = siapkanKertas(W, H);
   const [mx, my, mz] = ARAH_MATAHARI;
@@ -257,6 +259,8 @@ export function gambarTeduhPinus({ warna }: GambarPinus): CanvasTexture {
     kuas.fillStyle = pudar;
     kuas.fillRect(-1, -1, 2, 2);
   }
+  kuas.setTransform(skalaX, 0, 0, skalaZ, W / 2, H / 2);
+  gambarLain(kuas);
   const gambar = new CanvasTexture(kertas);
   gambar.flipY = false;
   gambar.anisotropy = 4;

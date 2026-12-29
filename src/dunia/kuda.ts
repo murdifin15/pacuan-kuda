@@ -124,9 +124,9 @@ export class Kuda {
     return { nama: name as NamaLangkah, fase: (aksi.time / duration) % 1, irama: aksi.getEffectiveTimeScale() / duration };
   }
 
-  /** Memajukan animasi. Dua langkah terdekat dicampur sesuai laju kuda. */
+  /** Memajukan animasi. Dua langkah terdekat dicampur sesuai laju kuda. Laju negatif berarti melangkah mundur. */
   perbarui(dt: number, laju: number): void {
-    const bobot = campuranLangkah(laju);
+    const bobot = campuranLangkah(Math.abs(laju));
     this.#aksi.forEach((aksi, i) => {
       const asli = LANGKAH[i]!.laju;
       aksi.setEffectiveWeight(bobot[i]!);

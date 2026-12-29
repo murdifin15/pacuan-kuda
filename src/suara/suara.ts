@@ -2,6 +2,7 @@ import { buatAcak } from "../acak.ts";
 import type { KeadaanKuda } from "../balapan/kuda.ts";
 import { PANJANG } from "../balapan/lintasan.ts";
 import { LAJU } from "../balapan/setelan.ts";
+import { keramaian } from "../dunia/keramaian.ts";
 import { bunyiAngin, bunyiGerbang, bunyiKuku, bunyiNapas, bunyiSorak, LAJU_BUNYI } from "./bunyi.ts";
 import { kukuMendarat, type Langkah } from "./langkah.ts";
 
@@ -179,7 +180,9 @@ export class Suara {
 
     const mendekat = jepit((pemain.jarak - 880) / (PANJANG - 880)) ** 2;
     const pudar = jepit(1 - (this.#sejakFinis - 3) / 7);
-    this.#sorak?.gain.setTargetAtTime(2.4 * mendekat * pudar, kini, 0.3);
+    // Sorakan terdengar setiap kali melewati kerumunan, dan paling riuh menjelang finis.
+    const lewat = waktu < 0 ? 0.08 : 0.3 * keramaian(pemain.jarak);
+    this.#sorak?.gain.setTargetAtTime(2.4 * Math.max(mendekat, lewat) * pudar, kini, 0.5);
   }
 
   #pilih(daftar: AudioBuffer[]): AudioBuffer | undefined {

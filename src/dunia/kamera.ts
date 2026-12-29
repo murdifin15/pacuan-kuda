@@ -1,15 +1,16 @@
 import { Frustum, MathUtils, Matrix4, PerspectiveCamera, Sphere, Vector3 } from "three";
 import { letakDi } from "../balapan/lintasan.ts";
+import { PARADE } from "./parade.ts";
 
 /** `siap` bernilai true selama gerbang masih tertutup. */
 export type Sasaran = { jarak: number; geser: number; pacu: number; siap: boolean };
 
-/** Balapan: di belakang joki. Yang lain dari samping, supaya kudanya terlihat utuh. */
-export type Pandangan = "mulai" | "balapan" | "finis" | "hasil";
+/** Balapan: di belakang joki. Parade: dari depan barisan. Yang lain dari samping, supaya kudanya terlihat utuh. */
+export type Pandangan = "mulai" | "parade" | "balapan" | "finis" | "hasil";
 
 /** Letak kamera dan titik yang dilihat, diukur dari kuda: ke depan, ke luar, dan ke atas. Lalu lebar pandangannya dalam derajat. */
 const DARI_SAMPING = {
-  mulai: { mata: [2.45, -3.85, 1.25], lihat: [0.1, 0, 1.24], sudut: 38 },
+  mulai: { mata: [3.0, -3.9, 1.25], lihat: [0.1, 0, 1.2], sudut: 38 },
   finis: { mata: [1.6, -5.2, 1.35], lihat: [0.5, 0, 1.3], sudut: 42 },
   hasil: { mata: [4.6, -4.4, 1.9], lihat: [0.1, 0, 1.25], sudut: 38 },
 } as const;
@@ -52,6 +53,27 @@ export class KameraBalap {
     if (nilai === "balapan") this.kamera.clearViewOffset();
   }
 
+  /** Di layar lebar keenam kuda terlihat sekaligus. Di layar tegak kameranya mengikuti yang dipilih. */
+  #parade(dt: number, { geser }: Sasaran): void {
+    const tegak = innerWidth < innerHeight;
+    const tujuan = MathUtils.lerp(PARADE.tengah, geser, tegak ? 1 : 0.08);
+    this.#geser = this.#pertama || this.#tenang.matches ? tujuan : MathUtils.damp(this.#geser, tujuan, 4, dt);
+    this.#pertama = false;
+    // Di layar yang kurang lebar kameranya mundur, supaya kuda paling pinggir tidak terpotong.
+    const mundur = tegak ? 7.6 : 8.2 * Math.max(1, 1.95 / this.kamera.aspect);
+    const mata = letakDi(PARADE.jarak + mundur, this.#geser);
+    const titik = letakDi(PARADE.jarak, this.#geser);
+    this.kamera.position.set(mata.x, 1.5, mata.z);
+    this.#lihat.set(titik.x, 1.2, titik.z);
+    this.#aturLebar(45);
+    this.kamera.setViewOffset(innerWidth, innerHeight, 0, (tegak ? 0.1 : 0.05) * innerHeight, innerWidth, innerHeight);
+  }
+
+  /** Letak sebuah titik dunia di layar, 0 di tepi kiri dan 1 di tepi kanan. */
+  diLayar(titik: Vector3): number {
+    return (titik.project(this.kamera).x + 1) / 2;
+  }
+
   #dariSamping(dt: number, { jarak, geser }: Sasaran, modus: keyof typeof DARI_SAMPING): void {
     const { mata, lihat, sudut } = DARI_SAMPING[modus];
     const s = this.#samping;
@@ -67,14 +89,15 @@ export class KameraBalap {
     this.kamera.setViewOffset(innerWidth, innerHeight, s[7]! * innerWidth, s[8]! * innerHeight, innerWidth, innerHeight);
   }
 
-  /** Tombol menempati sisi kiri, atau sisi bawah di layar tegak. Kudanya digeser ke bagian yang kosong. */
+  /** Papan menu menempati sisi kiri, atau sisi bawah di layar tegak. Kudanya digeser ke bagian yang kosong. */
   #ruangKosong(): [mendatar: number, tegak: number] {
     if (this.#modus === "finis") return [0, 0];
-    return innerWidth > innerHeight ? [-0.2, 0] : [0, this.#modus === "hasil" ? 0.24 : 0.1];
+    return innerWidth > innerHeight ? [this.#modus === "mulai" ? -0.23 : -0.2, 0] : [0, 0.24];
   }
 
   perbarui(dt: number, sasaran: Sasaran): void {
     if (this.#modus === "balapan") this.#dariBelakang(dt, sasaran);
+    else if (this.#modus === "parade") this.#parade(dt, sasaran);
     else this.#dariSamping(dt, sasaran, this.#modus);
     this.kamera.lookAt(this.#lihat);
     this.kamera.updateMatrixWorld();

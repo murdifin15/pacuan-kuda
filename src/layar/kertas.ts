@@ -1,6 +1,6 @@
 import { unsur } from "./unsur.ts";
 
-/** Lembar bacaan di atas layar mulai. Unsur dialog sudah mengurus fokus, tombol Esc, dan pembaca layar. */
+/** Lembar bacaan di atas menu utama. Unsur dialog sudah mengurus fokus, tombol Esc, dan pembaca layar. */
 export function bukaKertas(judul: string, isi: Node[]): void {
   const tutup = unsur("button", { class: "tombol-biasa", type: "button" }, "Tutup");
   const kepala = unsur("h2", { id: "judul-kertas" }, judul);

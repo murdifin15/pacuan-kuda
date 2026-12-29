@@ -394,105 +394,123 @@ h2 {
   text-wrap: balance;
 }
 
-/* Judulnya selebar layar. Setelah kuda siap, tulisan ini digantikan judul 3D di tempat yang sama. */
-.judul-game {
-  --kiri: max(24px, 3.5vw, var(--aman-kiri));
-  --kanan: max(24px, 5vw, var(--aman-kanan));
-  position: fixed;
-  z-index: 1;
-  top: max(3.5vh, var(--aman-atas));
-  left: var(--kiri);
-  margin-left: -0.05em; /* huruf P punya ruang kosong di kirinya */
-  font-size: min((100vw - var(--kiri) - var(--kanan)) / 8.2, 25vh);
-  line-height: 1;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.judul-game span {
-  display: inline-block;
-}
-
-/* Menunggu kabutnya menipis dulu, supaya judulnya tidak sempat memudar. */
-.judul-game.di-dunia {
-  opacity: 0;
-  transition: opacity 400ms 400ms;
-}
-
-.layar-awal {
+.layar-awal,
+.layar-pilih {
   position: fixed;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 24px max(24px, var(--aman-kanan)) max(32px, var(--aman-bawah)) max(48px, var(--aman-kiri));
 }
 
 /* Kabut yang menutup layar selama memuat, lalu menyingkir dan memperlihatkan kudanya. */
 .layar-awal::before {
   content: "";
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: -1;
   background: var(--kabut);
   opacity: 0;
-  transition: opacity 900ms ease-out;
   pointer-events: none;
 }
 
 .layar-awal.belum-siap::before {
   opacity: 1;
-  transition: none;
 }
 
-.layar-awal > * {
+/* Warnanya sama dengan kabut memuat, jadi saat kabutnya menyingkir papan ini tinggal di tempat. */
+.papan-menu {
+  --tepi: max(32px, var(--aman-kiri));
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--tepi) + clamp(13.5rem, 27%, 22rem) + 32px);
+  padding: max(20px, 7%, var(--aman-atas)) 32px max(12px, var(--aman-bawah)) var(--tepi);
+  background: var(--kabut);
+  container-type: size;
+}
+
+.papan-menu > * {
   flex: none;
 }
 
-.layar-awal p {
-  max-width: 24rem;
-  margin: 0;
+.papan-menu h1 {
+  margin-left: -0.05em; /* huruf P punya ruang kosong di kirinya */
+  font-size: min(23cqi, 15cqh);
+  line-height: 0.95;
 }
 
-.layar-awal .kabar {
+.papan-menu h1 span {
+  display: block;
+  width: fit-content;
+}
+
+.papan-menu .kabar {
+  margin: 24px 0 0;
   font-variant-numeric: tabular-nums;
   font-weight: 500;
 }
 
-.layar-awal .pagar-jarak {
+.papan-menu .pagar-jarak {
   position: relative;
   inset: auto;
-  width: min(20rem, 70vw);
-  margin: 16px 0 28px 14px;
+  margin: 24px 14px 28px;
 }
 
-.layar-awal .tiang span {
+.papan-menu .tiang span {
   display: none;
 }
 
-/* Selebar tombol mulai, jadi keduanya terbaca sebagai satu kelompok. */
-.mulai {
-  display: grid;
-  gap: 8px;
-  max-width: 100%;
+.papan-menu > .tombol-utama {
+  align-self: start;
+  margin-top: 16px;
 }
 
-.belum-siap .mulai {
-  justify-items: start;
+/* Barisnya menyusut di layar pendek, supaya semua menu terlihat tanpa menggulung. */
+.menu {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: min(32px, 4cqh);
 }
 
-/* Kain pelana nomor 4: jahitan di tepinya dan sudut bawah yang membulat, seperti yang dipakai kudanya. */
+.pilihan-menu {
+  display: flex;
+  flex: 0 1 clamp(48px, 7.5cqh, 64px);
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  margin: 0 -12px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: clamp(1.25rem, 3.2cqh, 1.625rem);
+  font-weight: 700;
+  font-stretch: 112%;
+  text-align: left;
+}
+
+.pilihan-menu:hover {
+  background: #c9d6d3;
+}
+
+.pilihan-menu .nilai {
+  color: var(--pinus-muda);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  font-stretch: 100%;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Kain pelana: jahitan di tepinya dan sudut bawah yang membulat, seperti yang dipakai kudanya. */
 .tombol-kain {
   position: relative;
-  display: grid;
-  grid-template-columns: auto auto;
-  column-gap: 20px;
-  align-items: center;
-  padding: 16px 32px 18px 24px;
-  border-radius: 6px 6px 22px 22px;
-  text-align: left;
+  border-radius: 6px 6px 18px 18px;
+  background: var(--kuning);
+  color: var(--pinus);
   transition: background-color 100ms;
 }
 
@@ -501,7 +519,7 @@ h2 {
   position: absolute;
   inset: 5px;
   border: 2px solid var(--pinus);
-  border-radius: 3px 3px 17px 17px;
+  border-radius: 3px 3px 13px 13px;
 }
 
 .tombol-kain:hover {
@@ -512,66 +530,166 @@ h2 {
   background: #f2b600;
 }
 
-.angka-kain {
-  grid-row: span 2;
-  font-size: 4rem;
+/* Kainnya tersampir melewati tepi papan. */
+.menu .tombol-kain {
+  flex: 0 1 80px;
+  min-height: 48px;
+  margin: 0 -60px 10px -16px;
+  padding: 0 24px 0 16px;
+  font-size: 1.875rem;
   font-weight: 800;
   font-stretch: 125%;
-  line-height: 1;
 }
 
-.ajakan {
-  align-self: end;
-  font-size: 1.625rem;
-  font-weight: 800;
-  font-stretch: 125%;
-  line-height: 1.15;
-}
-
-.tombol-kain .terbaik {
-  align-self: start;
-  font-size: 1rem;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.4;
-}
-
-.belum-siap .angka-kain {
-  display: none;
-}
-
-.belum-siap .ajakan {
-  align-self: center;
+.menu .tombol-kain .nilai {
+  color: var(--pinus);
 }
 
 .tanpa-garis:focus-visible {
   outline: none;
 }
 
-/* Tiga pilihan dalam satu papan, supaya tidak bersaing dengan tombol mulai. */
-.pilihan-awal {
-  display: flex;
-  overflow: hidden;
-  border-radius: 8px;
-}
-
-.pilihan-awal .tombol-biasa {
-  flex: auto;
-  padding-inline: 12px;
-  border-radius: 0;
-}
-
-.pilihan-awal .tombol-biasa:hover {
-  background: #2a4a44;
-}
-
-.pilihan-awal .tombol-biasa:focus-visible {
-  outline-color: var(--kabut);
-  outline-offset: -5px;
-}
-
-.layar-awal .miringkan {
+.miringkan {
   display: none;
+}
+
+/* Kabut tipis saat berpindah layar, karena kameranya melompat ke tempat lain. */
+.layar-awal:not(.belum-siap)::before,
+.layar-pilih::before {
+  animation: kabut-lewat 350ms ease-out;
+}
+
+.layar-pilih::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--kabut);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes kabut-lewat {
+  from {
+    opacity: 1;
+  }
+}
+
+/* ---- Pilih kuda ---- */
+.layar-pilih {
+  --papan: 104px;
+}
+
+.layar-pilih h1 {
+  position: absolute;
+  top: max(28px, var(--aman-atas));
+  left: max(32px, var(--aman-kiri));
+  font-size: 2.5rem;
+}
+
+.barisan {
+  position: absolute;
+  inset: 0 0 var(--papan);
+  overflow: hidden;
+}
+
+/* Bidang tekannya setinggi kuda, jadi menekan kudanya sama dengan menekan nomornya. */
+.pilihan-kuda {
+  position: absolute;
+  bottom: 0;
+  display: grid;
+  place-items: end center;
+  width: 13%;
+  height: 72%;
+  padding-bottom: 20px;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+.pilihan-kuda input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pilihan-kuda .nomor {
+  width: 48px;
+  height: 48px;
+  border-radius: 4px 4px 11px 11px;
+  font-size: 1.5rem;
+  transform-origin: bottom;
+  transition: transform 150ms ease-out;
+}
+
+.pilihan-kuda:hover .nomor {
+  transform: scale(1.12);
+}
+
+.pilihan-kuda :checked + .nomor {
+  box-shadow: 0 0 0 3px var(--kabut), 0 0 0 6px var(--pinus);
+  transform: scale(1.3);
+}
+
+.pilihan-kuda :focus-visible + .nomor {
+  outline: 3px solid var(--kabut);
+  outline-offset: 7px;
+}
+
+.papan-pilih {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  height: var(--papan);
+  padding: 0 max(32px, var(--aman-kanan)) var(--aman-bawah) max(32px, var(--aman-kiri));
+  background: var(--kabut);
+}
+
+.rupa {
+  flex: 1;
+  min-width: 0;
+}
+
+.rupa p {
+  margin: 0;
+}
+
+.nama-kuda {
+  font-size: 1.625rem;
+  font-weight: 800;
+  font-stretch: 118%;
+  line-height: 1.2;
+}
+
+.papan-pilih .terbaik p {
+  margin: 0;
+}
+
+.papan-pilih .terbaik .nama-kuda {
+  font-variant-numeric: tabular-nums;
+}
+
+.papan-pilih .tombol-kain {
+  min-height: 72px;
+  padding: 0 48px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-stretch: 118%;
+}
+
+/* ---- Rekor ---- */
+.kertas h3 {
+  margin: 20px 0 4px;
+  font-size: 1rem;
+}
+
+.kertas .banding {
+  max-width: none;
+  margin-top: 16px;
+}
+
+.catatan-urutan {
+  color: var(--pinus-muda);
 }
 
 .baris {
@@ -767,36 +885,78 @@ legend {
   font-weight: 700;
 }
 
-.panel-hasil .tombol-utama {
-  justify-self: start;
-}
-
 /* Layar tegak: kudanya di atas, tulisannya di bawah. */
 @media (max-aspect-ratio: 1/1) {
-  /* Dua baris, supaya hurufnya tetap besar. */
-  .judul-game {
-    --kanan: var(--kiri);
-    top: max(4vh, var(--aman-atas));
-    font-size: min((100vw - var(--kiri) - var(--kanan)) / 4.7, 14vh);
-    line-height: 0.95;
+  /* Papan menunya pindah ke bawah, dan kudanya di atas. */
+  .papan-menu {
+    --tepi: max(24px, var(--aman-kiri));
+    inset: auto 0 0;
+    width: auto;
+    height: 58%;
+    padding: 24px 24px max(16px, var(--aman-bawah)) var(--tepi);
   }
 
-  .judul-game span {
-    display: block;
-    width: fit-content;
+  .papan-menu h1 {
+    font-size: min(11.5cqi, 12cqh);
   }
 
-  .layar-awal {
-    padding-left: max(24px, var(--aman-kiri));
+  .papan-menu h1 span {
+    display: inline;
   }
 
-  .tombol-kain {
-    column-gap: 16px;
-    padding-inline: 20px;
+  .menu .tombol-kain {
+    margin-right: -12px;
   }
 
-  .ajakan {
-    font-size: min(1.625rem, 6vw);
+  .layar-pilih {
+    --papan: 168px;
+  }
+
+  .layar-pilih h1 {
+    font-size: 2rem;
+  }
+
+  /* Kameranya mengikuti kuda yang dipilih, jadi nomornya berbaris tetap di bawah. */
+  .barisan {
+    display: flex;
+    inset: auto 0 var(--papan);
+    justify-content: center;
+    padding: 24px 12px 0;
+  }
+
+  .pilihan-kuda {
+    position: relative;
+    left: auto !important;
+    flex: 0 1 60px;
+    height: auto;
+    transform: none;
+  }
+
+  .pilihan-kuda .nomor {
+    width: 40px;
+    height: 40px;
+  }
+
+  .papan-pilih {
+    flex-wrap: wrap;
+    gap: 0 12px;
+    align-content: center;
+    justify-content: space-between;
+    padding-inline: 24px;
+  }
+
+  .rupa {
+    flex: 1 0 100%;
+    order: -1;
+    margin-bottom: 12px;
+  }
+
+  .papan-pilih .terbaik {
+    display: none;
+  }
+
+  .papan-pilih .tombol-kain {
+    min-height: 60px;
   }
 
   .panel-hasil {
@@ -826,9 +986,12 @@ legend {
   }
 
   @media (any-pointer: coarse) {
-    .layar-awal .miringkan {
+    .miringkan {
+      position: absolute;
+      top: max(12px, var(--aman-atas));
+      left: 24px;
       display: block;
-      order: -1;
+      margin: 0;
       padding: 2px 8px;
       border-radius: 3px;
       background: var(--kabut);
@@ -928,47 +1091,67 @@ legend {
     line-height: 1.35;
   }
 
-  .layar-awal {
-    gap: 6px;
-    padding: 12px max(12px, var(--aman-kanan)) max(14px, var(--aman-bawah)) max(16px, var(--aman-kiri));
-    font-size: 0.9375rem;
-    line-height: 1.35;
+  .papan-menu {
+    --tepi: max(20px, var(--aman-kiri));
+    padding: 14px 20px max(6px, var(--aman-bawah)) var(--tepi);
   }
 
-  .judul-game {
-    --kiri: max(16px, var(--aman-kiri));
-    --kanan: max(16px, var(--aman-kanan));
+  .papan-menu .kabar,
+  .papan-menu .pagar-jarak {
+    margin-top: 16px;
   }
 
-  .tombol-kain {
-    column-gap: 14px;
-    padding: 11px 24px 12px 18px;
-    border-radius: 5px 5px 16px 16px;
+  .pilihan-menu {
+    flex-basis: 44px;
+    font-size: 1.0625rem;
   }
 
-  .tombol-kain::before {
-    inset: 4px;
-    border-radius: 2px 2px 12px 12px;
-  }
-
-  .angka-kain {
-    font-size: 2.75rem;
-  }
-
-  .ajakan {
-    font-size: 1.1875rem;
-  }
-
-  .tombol-kain .terbaik {
+  .pilihan-menu .nilai {
     font-size: 0.875rem;
   }
 
-  .mulai {
-    gap: 6px;
+  .menu .tombol-kain {
+    flex-basis: 58px;
+    min-height: 40px;
+    margin: 0 -44px 4px -14px;
+    padding: 0 20px 0 14px;
+    font-size: 1.375rem;
   }
 
-  .pilihan-awal .tombol-biasa {
-    padding-inline: 10px;
+  .layar-pilih {
+    --papan: 72px;
+  }
+
+  .layar-pilih h1 {
+    top: max(14px, var(--aman-atas));
+    left: max(20px, var(--aman-kiri));
+    font-size: 1.5rem;
+  }
+
+  .pilihan-kuda {
+    padding-bottom: 12px;
+  }
+
+  .pilihan-kuda .nomor {
+    width: 38px;
+    height: 38px;
+    font-size: 1.25rem;
+  }
+
+  .papan-pilih {
+    gap: 16px;
+    padding-inline: max(20px, var(--aman-kiri)) max(20px, var(--aman-kanan));
+    line-height: 1.3;
+  }
+
+  .nama-kuda {
+    font-size: 1.1875rem;
+  }
+
+  .papan-pilih .tombol-kain {
+    min-height: 54px;
+    padding: 0 36px;
+    font-size: 1.1875rem;
   }
 
   .tombol-utama {
@@ -1051,40 +1234,89 @@ legend {
     min-height: 25px;
   }
 
-  .panel-hasil .tombol-utama {
+  .panel-hasil .baris {
+    flex-wrap: nowrap;
     align-self: end;
   }
 }
 
 /* Area game di HP tegak hanya setinggi ini. Yang tersisa cukup yang penting. */
 @media (max-height: 259px) {
-  .layar-awal {
-    padding-bottom: 8px;
+  .papan-menu {
+    width: 62%;
+    padding-top: 8px;
   }
 
-  .tombol-kain {
-    padding-block: 8px;
+  .papan-menu h1 {
+    font-size: 1.25rem;
   }
 
-  .tombol-kain .terbaik {
+  .papan-menu h1 span {
+    display: inline;
+  }
+
+  .menu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 20px;
+    margin-top: 6px;
+  }
+
+  .pilihan-menu {
+    font-size: 0.9375rem;
+    font-stretch: 100%;
+  }
+
+  .pilihan-menu .nilai {
     display: none;
   }
 
-  .angka-kain {
-    grid-row: auto;
-    font-size: 1.75rem;
+  .menu .tombol-kain {
+    grid-column: span 2;
+    margin-right: -12px;
   }
 
-  .ajakan {
-    align-self: center;
+  .layar-pilih {
+    --papan: 56px;
+  }
+
+  .layar-pilih h1 {
+    font-size: 1.125rem;
+  }
+
+  .pilihan-kuda .nomor {
+    width: 30px;
+    height: 30px;
+    font-size: 1rem;
+  }
+
+  .rupa p + p,
+  .papan-pilih .terbaik {
+    display: none;
+  }
+
+  .nama-kuda {
+    font-size: 0.9375rem;
+    font-stretch: 100%;
+    line-height: 1.15;
+  }
+
+  .papan-pilih {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+
+  .papan-pilih .tombol-biasa {
+    padding-inline: 12px;
+  }
+
+  .papan-pilih .tombol-kain {
+    min-height: 44px;
+    padding: 0 20px;
   }
 }
 
 @media (max-height: 199px) {
-  .layar-awal .tombol-biasa {
-    padding-inline: 10px;
-  }
-
   .petunjuk {
     display: none;
   }
@@ -1110,7 +1342,11 @@ legend {
 
 @media (prefers-reduced-motion: reduce) {
   .layar-awal::before,
-  .judul-game.di-dunia {
+  .layar-pilih::before {
+    animation: none !important;
+  }
+
+  .pilihan-kuda .nomor {
     transition: none;
   }
 

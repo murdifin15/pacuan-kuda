@@ -63,7 +63,7 @@ npm run olah-pinus
 | Bentuk pohon pinus | `pinus.py` |
 | Letak, cahaya, dan bayangan pohon | `src/dunia/pinus.ts`, tanpa Blender |
 | Sinar pagi, angin, dan warna gambar | `src/dunia/sorot.ts`, `src/dunia/angin.ts`, `src/dunia/warna.ts` |
-| Rumput terlempar dan keringat kuda | `src/dunia/serpihan.ts`, `src/dunia/bulu.ts` |
+| Debu, tanah yang terlempar, dan keringat kuda | `src/dunia/debu.ts`, `src/dunia/serpihan.ts`, `src/dunia/bulu.ts` |
 | Gerak lambat di garis finis | `src/balapan/gerakLambat.ts` |
 | Warna bulu lawan, corak seragam, corak helm | `bulu.ts`, `kain.ts`, `helm.ts` di `src/dunia/`, tanpa Blender |
 

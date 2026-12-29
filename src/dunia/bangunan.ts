@@ -19,6 +19,7 @@ import {
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { letakDi, PAGAR_DALAM, PAGAR_LUAR, PANJANG } from "../balapan/lintasan.ts";
 import { WARNA_NOMOR } from "./kain.ts";
+import { tembusPandang } from "./tembus.ts";
 
 const L = 1024;
 const TANAH = "#8b5e3f";
@@ -66,10 +67,12 @@ export class Bangunan {
   readonly #pintu: InstancedMesh;
   readonly #waktu = { value: 0 };
   readonly #engsel = new Object3D();
+  readonly #tulisan = gambarTulisan();
   #bukaan = -1;
 
   constructor() {
-    const bahan = new MeshStandardMaterial({ map: gambarTulisan(), vertexColors: true, roughness: 0.7 });
+    const bahan = new MeshStandardMaterial({ map: this.#tulisan, vertexColors: true, roughness: 0.7 });
+    bahan.onBeforeCompile = tembusPandang;
     const garis = new Mesh(new PlaneGeometry(PAGAR_LUAR - PAGAR_DALAM, 0.32).rotateX(-Math.PI / 2), new MeshStandardMaterial({
       color: "#eef0e8",
       roughness: 1,
@@ -108,6 +111,12 @@ export class Bangunan {
     this.#finis.add(finis, this.#buatBendera());
     this.wujud.add(garis, this.#finis, tiang, this.#gerbang);
     this.bukaGerbang(0);
+  }
+
+  /** Menulis ulang nomor di atas tiap petak gerbang, dari jalur dalam ke luar. */
+  nomoriGerbang(nomor: readonly number[]): void {
+    tulisNomorGerbang(this.#tulisan.image.getContext("2d")!, nomor);
+    this.#tulisan.needsUpdate = true;
   }
 
   /** 0 tertutup, 1 terbuka penuh. */
@@ -219,7 +228,18 @@ function bentukGerbang(): BufferGeometry {
   return rakitan.gabung();
 }
 
-function gambarTulisan(): CanvasTexture {
+function tulisNomorGerbang(kuas: CanvasRenderingContext2D, nomor: readonly number[]): void {
+  kuas.font = "800 124px 'Archivo Variable', sans-serif";
+  nomor.forEach((satu, i) => {
+    const { kain, angka } = WARNA_NOMOR[satu]!;
+    kuas.fillStyle = kain;
+    kuas.fillRect(i * 164, 300, 160, 160);
+    kuas.fillStyle = angka;
+    kuas.fillText(String(satu), i * 164 + 80, 388);
+  });
+}
+
+function gambarTulisan(): CanvasTexture<HTMLCanvasElement> {
   const kertas = document.createElement("canvas");
   kertas.width = kertas.height = L;
   const kuas = kertas.getContext("2d")!;
@@ -244,14 +264,7 @@ function gambarTulisan(): CanvasTexture {
     kuas.font = "800 78px 'Archivo Variable', sans-serif";
     kuas.fillText(String((i + 1) * 200), i * 204 + 100, 238);
   }
-  for (let i = 0; i < 6; i++) {
-    const { kain, angka } = WARNA_NOMOR[i + 1]!;
-    kuas.fillStyle = kain;
-    kuas.fillRect(i * 164, 300, 160, 160);
-    kuas.fillStyle = angka;
-    kuas.font = "800 124px 'Archivo Variable', sans-serif";
-    kuas.fillText(String(i + 1), i * 164 + 80, 388);
-  }
+  tulisNomorGerbang(kuas, [1, 2, 3, 4, 5, 6]);
   const gambar = new CanvasTexture(kertas);
   gambar.colorSpace = SRGBColorSpace;
   gambar.anisotropy = 8;

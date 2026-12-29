@@ -25,20 +25,24 @@ Pemain umum semua umur, di HP dan laptop, dengan sesi singkat sekitar dua menit.
 ### 4.1 Alur
 
 ```
-Memuat -> Layar mulai -> Bersiap di gerbang -> Balapan -> Hasil
-                              ^                             |
-                              +------- Balapan lagi --------+
+Memuat -> Menu utama -> Bersiap di gerbang -> Balapan -> Hasil
+            |     ^          ^      ^                      |  |
+            v     |          |      +---- Balapan lagi ----+  |
+          Pilih kuda --------+                                |
+                  ^------------------ Menu utama -------------+
 ```
 
 - **Memuat:** kemajuan ditampilkan dalam persen.
-- **Layar mulai:** kuda pemain berdiri di rumput, tombol "Mulai balapan", dan cara main singkat.
+- **Menu utama:** Balapan, Pilih kuda, Rekor, Pengaturan, Cara main, dan Kredit. Kuda pilihan pemain berdiri di sampingnya.
+- **Pilih kuda:** enam kuda berbaris. Pilihannya dipakai sampai halaman ditutup. Semua kuda **sama kuat**, bedanya hanya rupa. Kuda pilihan bertukar petak gerbang dengan nomor 4, karena petak dalam rata-rata sampai 0,5 detik lebih cepat. Dengan begitu catatan waktunya adil untuk kuda mana pun.
+- **Rekor:** waktu terbaik dari Lapakgame, dan lima balapan tercepat sejak game dibuka.
 - **Bersiap:** gerbang terbuka setelah jeda 2 sampai 3 detik yang lamanya acak.
 - **Balapan:** satu putaran, sekitar 70 sampai 77 detik.
 - **Hasil:** urutan finis, waktu, waktu terbaik, dan daftar keenam kuda.
-- **Jeda:** tombol P, tombol di layar, atau otomatis saat pemain pindah tab atau menekan sesuatu di luar game. Waktu ikut berhenti.
+- **Jeda:** tombol P, tombol di layar, atau otomatis saat pemain pindah tab atau menekan sesuatu di luar game. Waktu ikut berhenti. Dari sini dan dari hasil, pemain bisa kembali ke menu utama.
 
 ### 4.2 Lintasan
-- Satu oval 1.200 meter: dua sisi lurus dan dua tikungan setengah lingkaran, lebar 15 meter, permukaan rumput.
+- Satu oval 1.200 meter: dua sisi lurus dan dua tikungan setengah lingkaran, lebar 15 meter, permukaan tanah berpasir.
 - Jalur dalam lebih pendek. Tiap 1,2 meter lebih ke luar menambah sekitar 7,5 meter dalam satu putaran, kira-kira 0,45 detik.
 - Kuda mengikuti lengkung lintasan dengan sendirinya. Pemain hanya bergeser ke kiri dan ke kanan.
 - Arah lari berlawanan jarum jam, jadi pagar dalam di sebelah kiri. Radius tikungan 100 meter.
@@ -108,14 +112,14 @@ Hasil 300 balapan simulasi untuk tiap cara main:
 - Balapan yang ditinggalkan di tengah tidak dikirim.
 
 ### 4.7 Suara
-Derap kaki mengikuti langkah kuda, napas saat lelah, angin, dan sorak saat finis. Semuanya dibuat dengan kode (Web Audio), jadi tidak ada file rekaman dan tidak ada lisensi tambahan. Derap dua kuda lawan terdekat terdengar dari arahnya. Angin mereda saat berlindung di belakang kuda lain. Suara bisa dimatikan di Pengaturan dan berhenti saat balapan dijeda.
+Derap kaki mengikuti langkah kuda, napas saat lelah, angin, dan sorak penonton. Sorakan terdengar setiap melewati kerumunan dan paling riuh menjelang finis. Semuanya dibuat dengan kode (Web Audio), jadi tidak ada file rekaman dan tidak ada lisensi tambahan. Derap dua kuda lawan terdekat terdengar dari arahnya. Angin mereda saat berlindung di belakang kuda lain. Suara bisa dimatikan di Pengaturan dan berhenti saat balapan dijeda.
 
 ### 4.8 Kualitas grafis
-Tiga pilihan: **Hemat**, **Seimbang**, **Tinggi**. Yang berubah adalah kerincian kuda jauh, bayangan, jumlah rumput, dan ketajaman gambar. Saat memuat, game mengukur lamanya menggambar enam kuda, lalu memilih Seimbang atau Hemat. Bila balapan terus tersendat, grafis turun sendiri ke Hemat. Tinggi hanya dipakai bila dipilih pemain. Setelah pemain memilih sendiri di Pengaturan, game tidak mengubahnya lagi. Jumlah titik gambar juga dibatasi, paling banyak 1,35 juta di Seimbang, supaya monitor beresolusi tinggi tetap lancar. Pilihan ini tidak tersimpan setelah halaman ditutup, karena platform tidak mengizinkan penyimpanan di dalam game.
+Tiga pilihan: **Hemat**, **Seimbang**, **Tinggi**. Yang berubah adalah kerincian kuda jauh, bayangan, jumlah rumput, debu, dan penonton, dan ketajaman gambar. Saat memuat, game mengukur lamanya menggambar enam kuda, lalu memilih Seimbang atau Hemat. Bila balapan terus tersendat, grafis turun sendiri ke Hemat. Tinggi hanya dipakai bila dipilih pemain. Setelah pemain memilih sendiri di Pengaturan, game tidak mengubahnya lagi. Jumlah titik gambar juga dibatasi, paling banyak 1,35 juta di Seimbang, supaya monitor beresolusi tinggi tetap lancar. Pilihan ini tidak tersimpan setelah halaman ditutup, karena platform tidak mengizinkan penyimpanan di dalam game.
 
 ## 5. Di luar MVP
 
-**Mungkin nanti:** pilihan kuda dan warna, lintasan lain, cuaca, tingkat kesulitan, jarak lebih jauh, tayangan ulang.
+**Mungkin nanti:** lintasan lain, cuaca, tingkat kesulitan, jarak lebih jauh, tayangan ulang.
 
 **Tidak direncanakan:** taruhan, pembelian, multiplayer online.
 
@@ -127,11 +131,11 @@ Syarat: gratis, boleh dipakai di web publik, **dan** boleh disebarkan ulang di G
 |---|---|---|---|
 | Kerangka dan gerak kuda | [Bay Horse oleh vinish.dev](https://vinish.dev/free-3d-models/premium-farm-animals-and-pets) | CC BY 4.0 | Cantumkan pembuat, alamat webnya, lisensi, dan keterangan "diubah" |
 | Tubuh kuda dan joki | Dibuat sendiri dengan Blender | Milik proyek | Tidak ada |
-| Helm, pelana, tali kekang, kain nomor, gerbang, pagar | Dibuat sendiri dengan kode | Milik proyek | Tidak ada |
+| Helm, pelana, tali kekang, kain nomor, gerbang, pagar, tenda, penonton | Dibuat sendiri dengan kode | Milik proyek | Tidak ada |
 | Pohon pinus | Dibuat sendiri dengan Blender | Milik proyek | Tidak ada |
-| Langit, rumput, bukit, bendera | Dibuat sendiri dengan kode | Milik proyek | Tidak ada |
+| Langit, tanah, debu, rumput, bukit, bendera | Dibuat sendiri dengan kode | Milik proyek | Tidak ada |
 
-- Layar mulai punya bagian "Kredit". Alamat web ditulis sebagai teks biasa, karena iframe platform tidak mengizinkan membuka tab baru.
+- Menu utama punya bagian "Kredit". Alamat web ditulis sebagai teks biasa, karena iframe platform tidak mengizinkan membuka tab baru.
 - `aset/LISENSI.md` mencatat setiap bahan: sumber, pembuat, lisensi, tanggal diambil, dan apa yang diubah. Salinannya ikut di hasil jadi.
 - Lisensi MIT repositori **tidak** berlaku untuk kerangka dan gerak kuda. Hal ini ditulis di `aset/LISENSI.md`.
 
@@ -163,7 +167,7 @@ sumber-game/pacuan-kuda/
   src/
     balapan/    aturan murni: lintasan, stamina, lawan, tabrakan
     dunia/      tampilan 3D: kuda, joki, lintasan, kamera, cahaya
-    layar/      tampilan HTML: mulai, balapan, hasil
+    layar/      tampilan HTML: menu, pilih kuda, rekor, balapan, hasil
     platform.ts penghubung ke Lapakgame
   test/         uji untuk src/balapan
   aset/
@@ -183,7 +187,7 @@ sumber-game/pacuan-kuda/
 | Aturan | Penanganan |
 |---|---|
 | `siap` harus dikirim dalam 10 detik | Dikirim begitu layar memuat tampil, sebelum model kuda selesai diunduh |
-| Tidak ada `localStorage` | Skor terbaik diterima dari pesan `mulai`. Pilihan grafis dan suara berlaku sampai halaman ditutup |
+| Tidak ada `localStorage` | Skor terbaik diterima dari pesan `mulai`. Pilihan kuda, grafis, suara, dan daftar balapan di Rekor berlaku sampai halaman ditutup |
 | Iframe `sandbox="allow-scripts"` | Tanpa tautan keluar dan kunci arah layar. Pemampatan model memakai Meshopt, bukan Draco, karena tidak butuh Worker dari file terpisah |
 | Satu file maksimal 25 MB | Batas di bagian 9 jauh lebih kecil |
 

@@ -8,17 +8,21 @@ import { BULU } from "./bulu.ts";
 import { buatCahayaLangit, buatMatahari, sorotkan } from "./cahaya.ts";
 import { Joki, muatJoki } from "./joki.ts";
 import { buatGambarKain, buatGambarSeragam } from "./kain.ts";
-import { JudulKabut } from "./judul.ts";
 import { KameraBalap, type Pandangan } from "./kamera.ts";
 import { ketajamanUntuk, KUALITAS, tingkatUntuk, type Kualitas } from "./kualitas.ts";
 import { Kuda, muatKuda } from "./kuda.ts";
 import { Pagar } from "./pagar.ts";
+import { geserParade, PARADE } from "./parade.ts";
 import { Pemandangan } from "./pemandangan.ts";
+import { Debu } from "./debu.ts";
+import { gambarTeduhPenonton, Penonton } from "./penonton.ts";
 import { type GambarPinus, gambarTeduhPinus, LUAS_TEDUH, muatPinus } from "./pinus.ts";
 import { Serpihan } from "./serpihan.ts";
 import { Sorot } from "./sorot.ts";
 import { buatTanah, RumputDekat, Teduhan, TeduhPohon } from "./tanah.ts";
-import { kepayahan, Uap } from "./uap.ts";
+import { catatKamera } from "./tembus.ts";
+import { gambarTeduhTenda, Tenda } from "./tenda.ts";
+import { gambarUap, kepayahan, Uap } from "./uap.ts";
 import { PETA_WARNA } from "./warna.ts";
 
 /** Ukuran file dalam bita, diisi oleh vite.config.ts. */
@@ -29,7 +33,7 @@ declare const UKURAN_PINUS: number;
 /** Sudut pandang selain kamera balapan: mata dan sasaran diukur dari kuda, +X kiri dan +Z depan. */
 export type SudutLain = readonly [mata: Vector3, sasaran: Vector3];
 
-type Peserta = { kuda: Kuda; joki: Joki; miring: number; serong: number };
+type Peserta = { nomor: number; kuda: Kuda; joki: Joki; miring: number; serong: number };
 
 /** Seluruh dunia 3D. Menerima keadaan balapan, lalu menggambarnya. Tidak mengenal aturan main. */
 export class Panggung {
@@ -41,13 +45,15 @@ export class Panggung {
   readonly #pemandangan: Pemandangan;
   readonly #pagar: Pagar;
   readonly #bangunan: Bangunan;
+  readonly #tenda: Tenda;
+  readonly #penonton: Penonton;
   readonly #rumput: RumputDekat;
   readonly #teduhan: Teduhan;
   readonly #uap: Uap;
   readonly #serpihan: Serpihan;
+  readonly #debu: Debu;
   readonly #sorot = new Sorot();
-  readonly #peserta: Peserta[];
-  #judul: JudulKabut | null = null;
+  #peserta: Peserta[];
   #kualitas: Kualitas = "seimbang";
 
   static async siapkan(kanvas: HTMLCanvasElement, nomor: readonly number[], saatMaju: (bagian: number) => void): Promise<Panggung> {
@@ -68,7 +74,7 @@ export class Panggung {
       const joki = new Joki(bahanJoki, kuda, buatGambarSeragam(satu));
       kuda.wujud.rotation.order = "YXZ";
       kuda.wujud.scale.setScalar(BULU[satu]?.ukuran ?? 1);
-      return { kuda, joki, miring: 0, serong: 0 };
+      return { nomor: satu, kuda, joki, miring: 0, serong: 0 };
     });
     await selaNafas();
     return new Panggung(kanvas, peserta, alam);
@@ -77,12 +83,16 @@ export class Panggung {
   private constructor(kanvas: HTMLCanvasElement, peserta: Peserta[], alam: Alam) {
     this.#pemandangan = alam.pemandangan;
     this.#pagar = alam.pagar;
+    this.#tenda = alam.tenda;
+    this.#penonton = alam.penonton;
     this.#rumput = alam.rumput;
     this.#bangunan = new Bangunan(); // papan nomornya memerlukan huruf yang sudah dimuat
     this.#peserta = peserta;
     this.#teduhan = new Teduhan(peserta.length);
-    this.#uap = new Uap(peserta.length);
+    const gumpalan = gambarUap();
+    this.#uap = new Uap(peserta.length, gumpalan);
     this.#serpihan = new Serpihan(peserta.length);
+    this.#debu = new Debu(peserta.length, gumpalan);
     this.penggambar = new WebGLRenderer({ canvas: kanvas, antialias: true, powerPreference: "high-performance" });
     this.penggambar.debug.checkShaderErrors = import.meta.env.DEV; // memeriksanya memaksa browser menunggu
     this.penggambar.toneMapping = PETA_WARNA;
@@ -92,7 +102,7 @@ export class Panggung {
     dunia.add(
       this.#pemandangan.wujud, this.#matahari, this.#matahari.target, alam.tanah, this.#pagar.wujud,
       this.#bangunan.wujud, this.#rumput.wujud, this.#teduhan.wujud, this.#uap.wujud,
-      this.#serpihan.wujud, this.#sorot.wujud,
+      this.#serpihan.wujud, this.#debu.wujud, this.#sorot.wujud, this.#tenda.wujud, this.#penonton.wujud,
       ...peserta.map(({ kuda }) => kuda.wujud),
     );
     // Yang bergerak memperbarui letaknya sendiri. Benda lain diam, jadi cukup dihitung sekali.
@@ -106,11 +116,20 @@ export class Panggung {
     return this.#kualitas;
   }
 
-  /** Memindahkan judul dari halaman ke dalam dunia, di belakang kuda pemain. */
-  pasangJudul(kata: readonly HTMLElement[]): void {
-    this.#judul = new JudulKabut(kata);
-    this.#dunia.add(this.#judul.wujud);
-    this.#judul.tata(this.penggambar.getPixelRatio());
+  /** Kuda yang disebut pertama menjadi kuda pemain. Urutan keadaan di gambar() mengikuti urutan ini. */
+  urutkan(nomor: readonly number[]): void {
+    this.#peserta = nomor.map((satu) => this.#peserta.find((peserta) => peserta.nomor === satu)!);
+  }
+
+  /** Nomor di atas tiap petak gerbang, dari jalur dalam ke luar. */
+  nomoriGerbang(nomor: readonly number[]): void {
+    this.#bangunan.nomoriGerbang(nomor);
+  }
+
+  /** Letak kuda itu di layar saat parade, dari 0 di kiri sampai 1 di kanan. */
+  letakParade(nomor: number): number {
+    const { x, z } = letakDi(PARADE.jarak, geserParade(nomor));
+    return this.#kameraBalap.diLayar(v1.set(x, 1, z));
   }
 
   /** Menyiapkan bahan di belakang layar, supaya halaman tidak membeku saat pertama kali menggambar. */
@@ -156,18 +175,17 @@ export class Panggung {
       shadow.map = null;
     }
     this.#kameraBalap.ukuran(innerWidth, innerHeight);
-    this.#judul?.tata(this.penggambar.getPixelRatio());
   }
 
   /** Dipanggil saat kuda dipindahkan jauh atau pandangan berganti, supaya kamera tidak meluncur mengejarnya. */
   pindah(pandangan: Pandangan): void {
     this.#kameraBalap.pandangan = pandangan;
-    if (this.#judul) this.#judul.wujud.visible = pandangan === "mulai";
-    // Di layar mulai kudanya membelakangi matahari, jadi cahaya dari langit ditambah supaya wajahnya terbaca.
-    this.#dunia.environmentIntensity = pandangan === "mulai" ? 1.25 : 0.7;
+    // Di menu dan parade kudanya membelakangi matahari, jadi cahaya dari langit ditambah supaya wajahnya terbaca.
+    this.#dunia.environmentIntensity = pandangan === "mulai" || pandangan === "parade" ? 1.25 : 0.7;
     if (pandangan === "finis" || pandangan === "hasil") return; // kudanya masih berlari di tempat yang sama
     this.#uap.bersihkan();
     this.#serpihan.bersihkan();
+    this.#debu.bersihkan();
     for (const { kuda } of this.#peserta) kuda.basah.value = 0;
   }
 
@@ -181,6 +199,7 @@ export class Panggung {
     this.#teduhan.wujud.instanceMatrix.needsUpdate = true;
     this.#uap.perbarui(dt);
     this.#serpihan.perbarui(dt);
+    this.#debu.perbarui(dt);
 
     if (this.sudutLain) {
       const { matrixWorld } = this.#peserta[0]!.kuda.wujud;
@@ -189,11 +208,16 @@ export class Panggung {
       kamera.updateMatrixWorld();
     }
 
-    const { bayangan, rumput } = KUALITAS[this.#kualitas];
+    const { bayangan, rumput, penonton } = KUALITAS[this.#kualitas];
     const depan = letakDi(pemain.jarak + 5, pemain.geser);
     sorotkan(this.#matahari, v1.set(depan.x, 0, depan.z));
     this.#rumput.perbarui(v1, rumput);
+    catatKamera(kamera.position.x, kamera.position.z);
     this.#pagar.perbarui(kamera.position, bayangan > 0);
+    this.#tenda.perbarui(kamera.position);
+    // Di menu mereka menunggu, sebelum gerbang terbuka mulai ramai, dan selama balapan bersorak.
+    const menunggu = this.#kameraBalap.pandangan === "mulai" || this.#kameraBalap.pandangan === "parade";
+    this.#penonton.perbarui(dt, kamera.position, v1, menunggu ? 0.2 : waktu < 0 ? 0.45 : 1, penonton);
     this.#bangunan.bukaGerbang(MathUtils.clamp(waktu / 0.35, 0, 1));
     this.#bangunan.tampilkanGerbang(pemain.jarak < 100);
     this.#bangunan.perbarui(dt);
@@ -208,7 +232,7 @@ export class Panggung {
 
   /** Kuda yang berada di antara kamera dan pemain disembunyikan, supaya pemain tidak kehilangan pandangan. */
   #menghalangi(kuda: KeadaanKuda, pemain: KeadaanKuda): boolean {
-    if (kuda === pemain) return false;
+    if (kuda === pemain || this.#kameraBalap.pandangan === "parade") return false;
     const belakang = pemain.jarak - kuda.jarak;
     // Saat finis lawan harus tetap terlihat, kecuali yang persis di depan kamera.
     if (this.#kameraBalap.pandangan === "finis") return pemain.geser - kuda.geser > 2.6 && Math.abs(belakang + 1.2) < 2.6;
@@ -251,7 +275,8 @@ export class Panggung {
     kuda.perbarui(dt, laju);
     joki.perbarui(dt, laju, memacu ? 1 : 0);
     this.#uap.hembuskan(ke, dt, kuda, keadaan, arah);
-    this.#serpihan.lemparkan(ke, kuda, keadaan, arah);
+    const kuku = this.#serpihan.lemparkan(ke, kuda, keadaan, arah);
+    if (kuku) this.#debu.kepulkan(kuku, arah, laju, memacu, KUALITAS[this.#kualitas].debu);
   }
 }
 
@@ -264,10 +289,17 @@ async function buatAlam(pinus: Promise<GambarPinus>) {
   const tanah = buatTanah(teduh);
   await selaNafas();
   const gambarPinus = await pinus;
-  teduh.isi(gambarTeduhPinus(gambarPinus), LUAS_TEDUH);
+  const gambarTeduh = gambarTeduhPinus(gambarPinus, (kuas) => {
+    gambarTeduhTenda(kuas);
+    gambarTeduhPenonton(kuas);
+  });
+  teduh.isi(gambarTeduh, LUAS_TEDUH);
   await selaNafas();
   const pemandangan = new Pemandangan(gambarPinus);
-  return { pemandangan, tanah, rumput: new RumputDekat(teduh), pagar: new Pagar() };
+  const pagar = new Pagar();
+  const tenda = new Tenda();
+  await selaNafas();
+  return { pemandangan, tanah, rumput: new RumputDekat(teduh), pagar, tenda, penonton: new Penonton() };
 }
 
 /** Memberi browser kesempatan memperbarui halaman di antara dua pekerjaan berat. */

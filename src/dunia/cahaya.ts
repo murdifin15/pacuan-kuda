@@ -34,7 +34,7 @@ export function sorotkan(matahari: DirectionalLight, pusat: Vector3): void {
   matahari.updateMatrixWorld();
 }
 
-/** Cahaya dari langit dan pantulan rumput, supaya bulu kuda mengilap dengan wajar. */
+/** Cahaya dari langit dan pantulan tanah, supaya bulu kuda mengilap dengan wajar. */
 export function buatCahayaLangit(penggambar: WebGLRenderer): Texture {
   const langit = new Mesh(
     new SphereGeometry(10, 32, 16),
@@ -43,7 +43,7 @@ export function buatCahayaLangit(penggambar: WebGLRenderer): Texture {
       uniforms: {
         atas: { value: new Color("#8fb0c4") },
         cakrawala: { value: new Color("#f1ece0") },
-        bawah: { value: new Color("#4c6331") },
+        bawah: { value: new Color("#665a3b") },
       },
       vertexShader: `
         varying vec3 arah;

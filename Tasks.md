@@ -155,8 +155,38 @@ Commit dan push hanya bila diminta, karena push ke `main` langsung menayangkan w
 
 **Selesai bila:** pengguna sudah melihat gambarnya dan setuju untuk ditayangkan.
 
+## 15. Menu utama dan pilih kuda
+- [x] Buat tiga contoh tampilan, lalu gabungkan yang dipilih pengguna (A dan B)
+- [x] Buat menu utama dengan papan di kiri dan kuda pilihan di kanan
+- [x] Buat layar pilih kuda dengan enam kuda berbaris
+- [x] Buat agar pemain bisa memakai kuda mana pun, dengan waktu yang tetap adil
+- [x] Buat daftar rekor, dan tombol Menu utama di layar jeda dan hasil
+- [x] Uji di laptop, HP, layar tegak, monitor, keyboard, dan di dalam bingkai seperti Lapakgame
+- [x] Tanya pengguna, lalu commit dan push
+
+**Selesai bila:** pengguna sudah melihat gambarnya dan setuju untuk ditayangkan.
+
+## 16. Suasana pacuan kampung
+- [x] Ganti pagar pipa dengan kayu tua dan bambu
+- [x] Bangun tenda penonton beratap terpal di tepi lintasan
+- [x] Tambahkan penonton yang bersorak di tenda dan di tepi pagar, beserta suaranya
+- [x] Pastikan pagar tidak menutupi kuda di garis finis
+- [x] Ukur kelancaran di laptop dan HP tiruan
+- [x] Perbarui sampul katalog
+- [x] Tanya pengguna, lalu commit dan push
+
+**Selesai bila:** pengguna sudah melihat gambarnya dan setuju untuk ditayangkan.
+
+## 17. Lintasan tanah berdebu
+- [x] Ganti lintasan rumput dengan tanah berpasir
+- [x] Buat debu yang mengepul di belakang kaki kuda
+- [x] Ringankan gambar tanah supaya laptop dan HP tetap lancar
+- [x] Perbarui sampul katalog
+- [x] Tanya pengguna, lalu commit dan push
+
+**Selesai bila:** pengguna sudah melihat gambarnya dan setuju untuk ditayangkan.
+
 ## Setelah MVP
 - [ ] Uji Safari di perangkat Apple
-- [ ] Pilihan kuda dan warna seragam
 - [ ] Tingkat kesulitan
 - [ ] Lintasan dan suasana lain
