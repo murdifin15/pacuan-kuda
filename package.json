@@ -1,8 +1,8 @@
 {
-  "name": "@lapakgame/pacuan-kuda",
+  "name": "pacuan-kuda",
   "private": true,
   "license": "MIT",
-  "description": "Game pacuan kuda 3D untuk Lapakgame",
+  "description": "Game pacuan kuda 3D untuk Karyaria",
   "type": "module",
   "engines": {
     "node": ">=24"

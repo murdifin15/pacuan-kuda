@@ -72,7 +72,7 @@ Pemain memakai nomor 4 karena kuning paling mudah ditemukan di antara tanah coke
 
 ## 4. Tata letak
 
-Teks rata kiri. Jarak: 4, 8, 12, 16, 24, 32, 48px. Tepi layar 12px di layar kecil, 24px di layar besar, dan tidak tertutup lekukan layar HP. Di HP panjang jarak kiri dan kanannya 60px, sedangkan pemandangannya tetap sampai ke tepi. Tepi kanan, 64 sampai 108px dari atas, dikosongkan untuk tombol keluar layar penuh milik Lapakgame.
+Teks rata kiri. Jarak: 4, 8, 12, 16, 24, 32, 48px. Tepi layar 12px di layar kecil, 24px di layar besar, dan tidak tertutup lekukan layar HP. Di HP panjang jarak kiri dan kanannya 60px, sedangkan pemandangannya tetap sampai ke tepi. Tepi kanan, 64 sampai 108px dari atas, dikosongkan untuk tombol keluar layar penuh milik Karyaria.
 
 ### Menu utama
 
@@ -227,7 +227,7 @@ Di layar kecil, daftar kuda bisa digulir, sedangkan tombol "Balapan lagi" selalu
 
 ## 8. Sampul
 
-1200 x 1200px, WebP, maksimal 150 KB. Diambil dari game sendiri: kuda nomor 4 berlari dilihat dari samping depan, joki kuning, satu lawan berseragam merah, pagar bambu, dan tenda yang penuh penonton di belakang. Objek utama di area tengah 55%. Tanpa tulisan judul. Warna Kuning pelana dan hijau pinus akan menjadi cahaya layar di Lapakgame.
+1200 x 1200px, WebP, maksimal 150 KB. Diambil dari game sendiri: kuda nomor 4 berlari dilihat dari samping depan, joki kuning, satu lawan berseragam merah, pagar bambu, dan tenda yang penuh penonton di belakang. Objek utama di area tengah 55%. Tanpa tulisan judul. Warna Kuning pelana dan hijau pinus akan menjadi cahaya layar di Karyaria.
 
 ## 9. Bahasa
 

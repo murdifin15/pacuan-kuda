@@ -1,4 +1,5 @@
-// Penghubung ke Lapakgame, sesuai docs/PRD.md bagian 6.3 di folder utama.
+// Penghubung ke Karyaria, sesuai docs/PRD.md bagian 6.3 di repo Karyaria.
+// Nama lama "lapakgame" sengaja tetap dipakai, karena Karyaria memeriksanya.
 const SUMBER = "lapakgame";
 const VERSI = 1;
 
@@ -17,7 +18,7 @@ export function bulatkanWaktu(detik: number): number {
   return Math.round(detik * 100) / 100;
 }
 
-/** Memberi tahu Lapakgame bahwa game sudah tampil. Balasannya berisi waktu terbaik pemain. */
+/** Memberi tahu Karyaria bahwa game sudah tampil. Balasannya berisi waktu terbaik pemain. */
 export function kirimSiap(saatMulai: (pesan: PesanMulai) => void): void {
   addEventListener("message", (event) => {
     if (event.source !== parent) return;
@@ -33,7 +34,7 @@ export function kirimSelesai(detik: number): void {
 }
 
 function kirim(jenis: string, data: object = {}): void {
-  // Saat game dibuka langsung tanpa Lapakgame, tidak ada yang perlu dikirimi.
+  // Saat game dibuka langsung tanpa Karyaria, tidak ada yang perlu dikirimi.
   if (parent === window) return;
   parent.postMessage({ sumber: SUMBER, versi: VERSI, jenis, data }, "*");
 }

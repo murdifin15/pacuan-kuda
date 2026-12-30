@@ -32,7 +32,7 @@ export const CARA_MAIN = () => [
   teks("Berlari tepat di belakang kuda lain menghemat tenaga. Jalur di dekat pagar dalam lebih pendek."),
 ];
 
-// Alamat ditulis sebagai teks, karena Lapakgame tidak mengizinkan game membuka tab baru.
+// Alamat ditulis sebagai teks, karena Karyaria tidak mengizinkan game membuka tab baru.
 export const KREDIT = () => [
   teks("Kerangka dan gerak kuda: “Bay Horse” oleh vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0, diubah."),
   teks("Tubuh kuda, joki, dan perlengkapannya: buatan sendiri dengan Blender."),

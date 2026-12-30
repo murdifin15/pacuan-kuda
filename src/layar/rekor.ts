@@ -32,6 +32,6 @@ export function bukaRekor({ terbaik, kini }: Rekor): void {
     unsur("p", {}, "Waktu terbaikmu"),
     unsur("p", { class: "waktu-akhir" }, `${tulisDetik(terbaik)} detik`),
     ...(daftar.length ? [unsur("h3", {}, "Tercepat sejak game dibuka"), unsur("ol", { class: "daftar" }, ...daftar)] : []),
-    unsur("p", { class: "banding" }, "Balapan sebelumnya ada di Riwayat main, di menu Lapakgame."),
+    unsur("p", { class: "banding" }, "Balapan sebelumnya ada di Riwayat main, di menu situs."),
   ]);
 }

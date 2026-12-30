@@ -1,6 +1,24 @@
+# Dibuat ulang dengan npm install dan npm run build
+node_modules/
+dist/
+coverage/
+
 # Unduhan asli berukuran besar. Yang di-commit hanya versi ringan di aset/olahan.
 aset/asli/*
 !aset/asli/.gitkeep
 
 # Dibuat Python saat Blender menjalankan skrip di alat/blender.
 __pycache__/
+
+# Rahasia dan pengaturan pribadi
+.env
+.env.*
+!.env.example
+*.local
+
+# Log, sistem operasi, dan editor
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

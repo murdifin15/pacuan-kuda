@@ -18,7 +18,7 @@
   --aman-kanan: env(safe-area-inset-right, 0px);
 }
 
-/* HP panjang punya kamera di sisi layar. Bila Lapakgame memutar game, env() masih menunjuk
+/* HP panjang punya kamera di sisi layar. Bila Karyaria memutar game, env() masih menunjuk
    sisi HP yang lama, jadi jaraknya ditetapkan sendiri. Pemandangannya tetap sampai ke tepi. */
 @media (min-aspect-ratio: 19/10) and (max-height: 500px) and (any-pointer: coarse) {
   :root {
@@ -30,7 +30,7 @@
 }
 
 /* Monitor besar dilihat dari lebih jauh, jadi tulisan dan tombolnya ikut membesar.
-   Sisi kanan menyisakan 60px untuk tombol keluar layar penuh milik Lapakgame. */
+   Sisi kanan menyisakan 60px untuk tombol keluar layar penuh milik Karyaria. */
 @media (min-height: 950px) and (min-aspect-ratio: 1/1) {
   #layar,
   .kertas {

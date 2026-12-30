@@ -4,7 +4,7 @@ Status: disetujui 27 Desember 2026. Pada hari yang sama model kudanya diganti da
 
 ## 1. Ringkasan
 
-Pacuan Kuda adalah game balap kuda 3D di browser untuk Lapakgame. Pemain menjadi joki, dilihat dari belakang kuda, dan berlomba satu putaran melawan lima kuda komputer.
+Pacuan Kuda adalah game balap kuda 3D di browser untuk Karyaria. Pemain menjadi joki, dilihat dari belakang kuda, dan berlomba satu putaran melawan lima kuda komputer.
 
 Yang membuatnya menarik bukan menekan tombol secepat mungkin, melainkan **mengatur tenaga kuda**: kapan memacu, kapan menahan, dan kapan berlindung di belakang kuda lain.
 
@@ -35,7 +35,7 @@ Memuat -> Menu utama -> Bersiap di gerbang -> Balapan -> Hasil
 - **Memuat:** kemajuan ditampilkan dalam persen.
 - **Menu utama:** Balapan, Pilih kuda, Rekor, Pengaturan, Cara main, dan Kredit. Kuda pilihan pemain berdiri di sampingnya.
 - **Pilih kuda:** enam kuda berbaris. Pilihannya dipakai sampai halaman ditutup. Semua kuda **sama kuat**, bedanya hanya rupa. Kuda pilihan bertukar petak gerbang dengan nomor 4, karena petak dalam rata-rata sampai 0,5 detik lebih cepat. Dengan begitu catatan waktunya adil untuk kuda mana pun.
-- **Rekor:** waktu terbaik dari Lapakgame, dan lima balapan tercepat sejak game dibuka.
+- **Rekor:** waktu terbaik dari Karyaria, dan lima balapan tercepat sejak game dibuka.
 - **Bersiap:** gerbang terbuka setelah jeda 2 sampai 3 detik yang lamanya acak.
 - **Balapan:** satu putaran, sekitar 70 sampai 77 detik.
 - **Hasil:** urutan finis, waktu, waktu terbaik, dan daftar keenam kuda.
@@ -162,13 +162,13 @@ Syarat: gratis, boleh dipakai di web publik, **dan** boleh disebarkan ulang di G
 ## 8. Susunan teknis
 
 ```
-sumber-game/pacuan-kuda/
+pacuan-kuda/
   PRD.md  StyleGuide.md  Tasks.md  README.md
   src/
     balapan/    aturan murni: lintasan, stamina, lawan, tabrakan
     dunia/      tampilan 3D: kuda, joki, lintasan, kamera, cahaya
     layar/      tampilan HTML: menu, pilih kuda, rekor, balapan, hasil
-    platform.ts penghubung ke Lapakgame
+    platform.ts penghubung ke Karyaria
   test/         uji untuk src/balapan
   aset/
     asli/       unduhan asli, tidak di-commit
@@ -179,8 +179,8 @@ sumber-game/pacuan-kuda/
 ```
 
 - **Aturan dipisah dari gambar.** `balapan/` tidak mengenal Three.js. Aturannya dihitung 60 kali per detik dengan langkah tetap, jadi hasil di HP lambat dan laptop cepat tetap adil.
-- **Game ini berdiri sendiri** dengan `package.json` miliknya, tidak digabung ke paket platform.
-- Hasil build disalin ke `backend/games/pacuan-kuda/` dengan satu perintah, bersama `game.json` dan `sampul.webp`.
+- **Game ini punya repo sendiri** sejak 30 Desember 2026. Sebelumnya kodenya berada di repo Karyaria.
+- Hasil build disalin ke `backend/games/pacuan-kuda/` di repo Karyaria dengan satu perintah, bersama `game.json` dan `sampul.webp`.
 
 ### Aturan platform yang berpengaruh
 
@@ -245,7 +245,7 @@ Bila browser tidak mendukung WebGL 2 atau model gagal diunduh, tampil pesan jela
 ## 10. MVP dianggap selesai bila
 
 1. Satu balapan bisa dimainkan dari mulai sampai hasil, di laptop dengan keyboard dan di HP dengan sentuhan.
-2. Skor muncul di halaman main dan riwayat Lapakgame, dan waktu yang lebih kecil dianggap lebih baik.
+2. Skor muncul di halaman main dan riwayat Karyaria, dan waktu yang lebih kecil dianggap lebih baik.
 3. Uji otomatis membuktikan bahwa memacu terus lebih lambat daripada mengatur tenaga, dan berlindung di belakang kuda lain menghemat stamina.
 4. Tidak ada kuda yang saling menembus dalam sepuluh balapan percobaan.
 5. Syarat kualitas di bagian 9 terpenuhi, diukur di HP sungguhan.
@@ -260,4 +260,4 @@ Bila browser tidak mendukung WebGL 2 atau model gagal diunduh, tampil pesan jela
 | Anak kecil sebagai joki tampak dalam bahaya | Kuda dan joki tidak pernah jatuh atau cedera, dan tidak ada cambuk |
 | Joki tampak menempel, bukan menunggang | Pinggul dan lutut joki digerakkan mengikuti punggung kuda |
 | Model dihapus dari situs pembuatnya | Versi olahan disimpan di repositori, disertai catatan lisensi dan tanggal pengambilan |
-| Area game kecil di HP yang dipegang tegak | Lapakgame membuka game layar penuh dan mendatar. Tampilan tetap terbaca di 320 x 180 |
+| Area game kecil di HP yang dipegang tegak | Karyaria membuka game layar penuh dan mendatar. Tampilan tetap terbaca di 320 x 180 |

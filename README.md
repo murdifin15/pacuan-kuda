@@ -1,6 +1,10 @@
 # Pacuan Kuda
 
-Game pacuan kuda 3D untuk Lapakgame. Pemain menjadi joki dan mengatur tenaga kudanya selama satu putaran. Dirilis 27 Desember 2026; daftar pekerjaannya ada di [Tasks.md](Tasks.md).
+Game pacuan kuda 3D untuk browser. Pemain menjadi joki dan mengatur tenaga kudanya selama satu putaran. Dirilis 27 Desember 2026; daftar pekerjaannya ada di [Tasks.md](Tasks.md).
+
+**Mainkan: https://lapakgame.murdifin15.workers.dev/main/pacuan-kuda**
+
+Game ini dipajang di [Karyaria](https://github.com/murdifin15/karyaria), etalase karya digital yang punya repo sendiri. Repo ini berisi kode sumbernya, sedangkan Karyaria hanya menyimpan hasil jadinya.
 
 Rencananya ada di [PRD.md](PRD.md), dan tampilannya di [StyleGuide.md](StyleGuide.md).
 
@@ -23,15 +27,25 @@ Buka http://localhost:5500. Tambahkan `?uji` untuk melihat angka kelancaran, `ku
 | `npm run olah-pinus` | Membuat ulang gambar pohon dari potret Blender di `aset/asli/mentah/` |
 | `npm run cek` | Memeriksa tipe TypeScript |
 | `npm test` | Menjalankan pengujian |
-| `npm run pasang` | Membuat hasil jadi, lalu menyalinnya ke `backend/games/pacuan-kuda/` |
+| `npm run pasang` | Membuat hasil jadi, lalu menyalinnya ke Karyaria |
 
-Setelah `npm run pasang`, nyalakan ulang server Lapakgame supaya perubahannya terlihat.
+`npm run pasang` hanya bekerja bila repo ini berada di dalam folder Karyaria:
+
+```
+Karyaria/              repo Karyaria
+  backend/games/       hasil jadi tiap game
+  Game/
+    Pacuan Kuda/       repo ini, diabaikan oleh git Karyaria
+```
+
+Setelah memasang, nyalakan ulang server Karyaria supaya perubahannya terlihat.
 
 ## Menayangkan perubahan
 
-1. Jalankan `npm test`, lalu `npm run pasang`. Jangan mengubah isi `backend/games/pacuan-kuda/` langsung, karena folder itu dikosongkan setiap kali memasang.
-2. Coba di Lapakgame di laptop sendiri.
-3. Commit folder ini bersama `backend/games/pacuan-kuda/`. Push ke `main` langsung menayangkannya.
+1. Jalankan `npm test`, lalu `npm run pasang`. Hasilnya masuk ke `backend/games/pacuan-kuda/` di Karyaria. Jangan mengubah isi folder itu langsung, karena dikosongkan setiap kali memasang.
+2. Coba di Karyaria di laptop sendiri.
+3. Commit dan push repo ini untuk menyimpan kode sumbernya. Langkah ini belum menayangkan apa pun.
+4. Commit semua perubahan di `backend/games/pacuan-kuda/` sekaligus di repo Karyaria. Push ke `main` di sana langsung menayangkannya.
 
 ## Mengubah bentuk kuda dan joki
 
@@ -69,7 +83,7 @@ npm run olah-pinus
 
 ## Lisensi
 
-Kodenya MIT. Kerangka dan gerak kudanya memakai CC BY 4.0, jadi nama pembuatnya harus tetap disebut. Rinciannya di [aset/LISENSI.md](aset/LISENSI.md).
+Kodenya [MIT](LICENSE). Kerangka dan gerak kudanya memakai CC BY 4.0, jadi nama pembuatnya harus tetap disebut. Rinciannya di [aset/LISENSI.md](aset/LISENSI.md).
 
 ## Susunan
 
@@ -78,5 +92,5 @@ src/       kode game
 test/      pengujian
 aset/      model 3D beserta catatan lisensinya di LISENSI.md
 alat/      skrip pembantu untuk mengolah model dan memasang hasil jadi
-katalog/   game.json dan sampul untuk Lapakgame
+katalog/   game.json dan sampul untuk Karyaria
 ```

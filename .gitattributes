@@ -1,1 +1,4 @@
+# Akhir baris selalu LF, supaya sama di Windows, macOS, dan Linux.
+* text=auto eol=lf
+*.webp binary
 *.glb binary

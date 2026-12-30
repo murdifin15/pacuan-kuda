@@ -1,4 +1,4 @@
-// Menyalin hasil build ke folder game Lapakgame.
+// Menyalin hasil build ke folder game di Karyaria.
 // Dijalankan lewat: npm run pasang
 import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -17,10 +17,18 @@ const PAKET = {
 const AKAR = path.join(import.meta.dirname, "..");
 const HASIL_BUILD = path.join(AKAR, "dist");
 const KATALOG = path.join(AKAR, "katalog"); // game.json dan sampul.webp
-const TUJUAN = path.join(AKAR, "..", "..", "backend", "games", "pacuan-kuda");
+// Repo ini harus berada di dalam folder Karyaria, di Game/<nama game>.
+const GAMES = path.join(AKAR, "..", "..", "backend", "games");
+const TUJUAN = path.join(GAMES, "pacuan-kuda");
 
 await stat(path.join(HASIL_BUILD, "index.html")).catch(() => {
   console.error("Hasil build belum ada. Jalankan npm run build lebih dulu.");
+  process.exit(1);
+});
+
+// Tanpa pemeriksaan ini, hasilnya terpasang diam-diam di tempat yang salah.
+await stat(GAMES).catch(() => {
+  console.error(`Folder Karyaria tidak ditemukan. Yang dicari: ${GAMES}`);
   process.exit(1);
 });
 
@@ -42,5 +50,5 @@ for (const file of await readdir(TUJUAN, { recursive: true })) {
   const info = await stat(path.join(TUJUAN, file));
   if (info.isFile()) total += info.size;
 }
-console.log(`Terpasang di backend/games/pacuan-kuda, ${(total / 1024 / 1024).toFixed(2)} MB`);
-console.log("Nyalakan ulang server Lapakgame supaya game muncul di katalog.");
+console.log(`Terpasang di ${TUJUAN}, ${(total / 1024 / 1024).toFixed(2)} MB`);
+console.log("Nyalakan ulang server Karyaria supaya game muncul di katalog.");
