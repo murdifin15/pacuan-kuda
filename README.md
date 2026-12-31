@@ -2,7 +2,7 @@
 
 Game pacuan kuda 3D untuk browser. Pemain menjadi joki dan mengatur tenaga kudanya selama satu putaran. Dirilis 27 Desember 2026; daftar pekerjaannya ada di [Tasks.md](Tasks.md).
 
-**Mainkan: https://lapakgame.murdifin15.workers.dev/main/pacuan-kuda**
+**Mainkan: https://karyaria-eight.vercel.app/main/pacuan-kuda**
 
 Game ini dipajang di [Karyaria](https://github.com/murdifin15/karyaria), etalase karya digital yang punya repo sendiri. Repo ini berisi kode sumbernya, sedangkan Karyaria hanya menyimpan hasil jadinya.
 
